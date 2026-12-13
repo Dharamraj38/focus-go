@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Pomodoro Focus"
+rootProject.name = "Focus Go"
 
 include(":app")

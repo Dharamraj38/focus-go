@@ -626,7 +626,7 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     OutlinedButton(
-                        onClick = { backupLauncher.launch("pomodoro-focus-backup-$today.json") },
+                        onClick = { backupLauncher.launch("focus-go-backup-$today.json") },
                         shape = RoundedCornerShape(20.dp),
                         modifier = Modifier
                             .weight(1f)
@@ -652,7 +652,7 @@ fun SettingsScreen(
                 }
 
                 OutlinedButton(
-                    onClick = { csvLauncher.launch("pomodoro-focus-sessions-$today.csv") },
+                    onClick = { csvLauncher.launch("focus-go-sessions-$today.csv") },
                     shape = RoundedCornerShape(20.dp),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -684,7 +684,7 @@ fun SettingsScreen(
         Spacer(modifier = Modifier.height(10.dp))
         PrivacyBadge()
         Text(
-            text = "Pomodoro Focus ${BuildConfig.VERSION_NAME}",
+            text = "Focus Go ${BuildConfig.VERSION_NAME}",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.align(Alignment.CenterHorizontally)

@@ -62,6 +62,7 @@ class BackupManager(private val context: Context, private val repository: Pomodo
     suspend fun exportJson(uri: Uri): Int = withContext(Dispatchers.IO) {
         val sessions = repository.getAllSessionsOnce()
         val root = JSONObject()
+            // The old app name stays here, so backups work between versions.
             .put("app", "PomodoroFocus")
             .put("formatVersion", FORMAT_VERSION)
             .put("exportedAt", System.currentTimeMillis())
@@ -85,7 +86,7 @@ class BackupManager(private val context: Context, private val repository: Pomodo
         val text = BufferedReader(InputStreamReader(stream, Charsets.UTF_8)).use { it.readText() }
         val root = JSONObject(text)
         if (root.optString("app") != "PomodoroFocus") {
-            throw IllegalArgumentException("This file is not a Pomodoro Focus backup")
+            throw IllegalArgumentException("This file is not a Focus Go backup")
         }
 
         // Tags

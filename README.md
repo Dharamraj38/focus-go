@@ -1,4 +1,4 @@
-# Pomodoro Focus
+# Focus Go
 
 An offline Pomodoro timer for Android with tasks, focus statistics and real nature sounds.
 No account, no ads and no internet permission: everything stays on your phone.
