@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Backup rules for Android 11 and lower (API <= 30).
+   Focus history stays on the device: the database and timer state are excluded
+   from Google cloud backup. Use Settings > Back up inside the app to move data.
+-->
+<full-backup-content>
+    <exclude domain="database" path="." />
+    <exclude domain="sharedpref" path="focus_timer_state.xml" />
+</full-backup-content>

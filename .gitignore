@@ -1,0 +1,30 @@
+*.iml
+.gradle
+.kotlin
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+.env
+debug.keystore
+
+# Signing keys
+*.jks
+*.keystore
+
+# Build output and local copies
+app/build/
+*.apk
+*.aab
+/Claude outputs/
+/original-backup-v3.zip
+/sound-preview.mp3

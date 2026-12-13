@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Pomodoro Focus</string>
+    <string name="shortcut_focus_short">Start focus</string>
+    <string name="shortcut_focus_long">Start a focus session</string>
+    <string name="shortcut_break_short">Start break</string>
+    <string name="shortcut_break_long">Start a short break</string>
+</resources>
