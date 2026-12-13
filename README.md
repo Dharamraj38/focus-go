@@ -43,7 +43,7 @@ No account, no ads and no internet permission: everything stays on your phone.
 Open the project in Android Studio, let it sync, and run it on a phone or emulator.
 It is written in Kotlin with Jetpack Compose and Room.
 
-The tests are in `app/src/test`. `ReadmeScreenshots` creates the pictures above.
+The tests are in `app/src/test`. `ReadmeScreenshots` creates the pictures above (run it on its own).
 
 ## Credits
 
