@@ -1,37 +1,52 @@
 # Pomodoro Focus
 
-An offline, privacy-first Pomodoro timer for Android (Jetpack Compose + Room).
-No account, no internet permission. Everything stays on the device.
+An offline Pomodoro timer for Android with tasks, focus statistics and real nature sounds.
+No account, no ads and no internet permission: everything stays on your phone.
+
+**[Download the latest APK](https://github.com/Dharamraj38/focus-go/releases/latest)** (Android 7.0 or newer)
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/timer.png" width="200" alt="Timer screen"><br>Timer</td>
+    <td align="center"><img src="docs/screenshots/tasks.png" width="200" alt="Tasks screen"><br>Tasks</td>
+    <td align="center"><img src="docs/screenshots/analytics.png" width="200" alt="Analytics screen"><br>Analytics</td>
+    <td align="center"><img src="docs/screenshots/settings.png" width="200" alt="Settings screen"><br>Settings</td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/timer-dark.png" width="200" alt="Timer, dark mode screen"><br>Timer, dark mode</td>
+    <td align="center"><img src="docs/screenshots/analytics-dark.png" width="200" alt="Analytics, dark mode screen"><br>Analytics, dark mode</td>
+    <td align="center"><img src="docs/screenshots/zen.png" width="200" alt="Zen mode screen"><br>Zen mode</td>
+  </tr>
+</table>
+
+<sub>Screenshots show example data.</sub>
 
 ## Features
 
-- **Reliable timer**: wall-clock based, keeps running with the screen off or the app closed.
-  A foreground service shows a live countdown notification with Pause / Resume / Skip / +5 min.
-  An alarm ends the session on time and posts a "session finished" alert.
-- **Tasks**: plan tasks with estimated pomodoros, pick the one you're working on,
-  and its count goes up automatically. Shows an estimated finish time for today's plan.
-- **Focus quality rating** (1-5 stars) after each focus session.
-- **Zen mode**: fullscreen, distraction-free countdown.
-- **Focus environment**: optional Do Not Disturb during focus, keep-screen-on, daily reminder.
-- **Analytics**: daily goal, streaks, 7-day chart, tag breakdown, time of day,
-  16-week focus calendar, insights (best day, peak hour, average session, focus quality),
-  achievements. Session history with undo-delete.
-- **Ambient soundscapes**: real nature recordings (rain, thunder, fire, forest, stream, waves, crickets) plus brown noise.
-  Mix any of them, each with its own volume. Sources are listed in `SOUND_CREDITS.md`.
-- **6 color palettes** with light / dark / system mode.
-- **Your data**: CSV export, JSON backup & restore (merge, duplicates skipped).
-- **Launcher shortcuts**: long-press the icon to start a focus session or break.
+- **Timer** that keeps running with the screen off or the app closed. A notification shows the
+  countdown with Pause, Resume, Skip and +5 min.
+- **Tasks** with an estimated number of pomodoros. Pick one and its count goes up as you work.
+- **Analytics**: daily goal, streaks, 7-day chart, time per category, best time of day, a 16-week
+  calendar, insights and achievements.
+- **Nature sounds**: rain, thunder, campfire, forest, stream, waves, crickets and brown noise.
+  Mix any of them, each with its own volume.
+- **Zen mode**: a full-screen countdown with nothing else on it.
+- **Help with focusing**: optional Do Not Disturb, keep-screen-on and a daily reminder.
+- **Six color palettes**, each in light and dark mode.
+- **Your data is yours**: export to CSV, or back up and restore from a file.
 
-## Build
+## Build it yourself
 
-1. Open the project folder in Android Studio and let Gradle sync.
-2. Run on a device/emulator, or **Build > Build App Bundle(s) / APK(s) > Build APK(s)**.
-   The debug APK appears in `app/build/outputs/apk/debug/`.
+Open the project in Android Studio, let it sync, and run it on a phone or emulator.
+It is written in Kotlin with Jetpack Compose and Room.
 
-A `debug.keystore` in the project root is used if present; otherwise Android Studio's
-default debug key is used. Release builds are signed only when `my-upload-key.jks`
-(or `KEYSTORE_PATH`) exists.
+The tests are in `app/src/test`. `ReadmeScreenshots` creates the pictures above.
 
-Run unit tests with `./gradlew testDebugUnitTest`.
+## Credits
 
-See `CHANGES.md` for what changed in version 4.0.
+- Sounds: public domain and CC0 recordings, listed in [SOUND_CREDITS.md](SOUND_CREDITS.md).
+- Font: [Outfit](https://github.com/Outfitio/Outfit-Fonts), under the
+  [SIL Open Font License](app/src/main/assets/licenses/Outfit-OFL.txt).

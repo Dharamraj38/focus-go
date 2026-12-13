@@ -1,6 +1,0 @@
-{
-  "name": "Pomodoro Focus",
-  "description": "Offline, privacy-focused Pomodoro timer with customizable session durations and detailed focus analytics.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

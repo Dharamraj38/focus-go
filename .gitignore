@@ -21,10 +21,7 @@ debug.keystore
 *.jks
 *.keystore
 
-# Build output and local copies
+# Build output
 app/build/
 *.apk
 *.aab
-/Claude outputs/
-/original-backup-v3.zip
-/sound-preview.mp3
