@@ -91,7 +91,7 @@ fun ZenModeScreen(
     val line = remember(state.currentPhase, state.completedCyclesInRound) {
         ZEN_LINES[(state.completedCyclesInRound + state.currentPhase.ordinal) % ZEN_LINES.size]
     }
-    val heroHeight = (LocalConfiguration.current.screenHeightDp * 0.45f).dp.coerceIn(208.dp, 400.dp)
+    val heroHeight = (LocalConfiguration.current.screenHeightDp * 0.36f).dp.coerceIn(200.dp, 320.dp)
 
     // Zen mode is always dark, so it uses the dark palette in light mode too.
     CompositionLocalProvider(LocalSoftColors provides softColors(state.selectedPalette, dark = true)) {
@@ -129,11 +129,11 @@ fun ZenModeScreen(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = Space.x4)
                     )
-                    Spacer(modifier = Modifier.height(Space.x5))
+                    Spacer(modifier = Modifier.height(Space.x4))
                     Row(
                         modifier = Modifier
                             .glass(PillShape)
-                            .padding(Space.x1),
+                            .padding(Space.half),
                         horizontalArrangement = Arrangement.spacedBy(Space.x1)
                     ) {
                         ZenButton(Icons.Default.FullscreenExit, "Exit Zen mode", onExit, Modifier.testTag("zen_exit_button"))
@@ -143,12 +143,12 @@ fun ZenModeScreen(
                                 containerColor = MaterialTheme.soft.ink,
                                 contentColor = MaterialTheme.soft.onInk
                             ),
-                            modifier = Modifier.size(width = 96.dp, height = Space.x8).testTag("zen_play_pause_button")
+                            modifier = Modifier.size(width = Space.x8, height = Space.x6).testTag("zen_play_pause_button")
                         ) {
                             Icon(
                                 imageVector = if (isRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
                                 contentDescription = if (isRunning) "Pause" else "Start",
-                                modifier = Modifier.size(Space.x4)
+                                modifier = Modifier.size(Space.x3)
                             )
                         }
                         ZenButton(Icons.Default.SkipNext, "Skip", onSkip)
@@ -161,7 +161,7 @@ fun ZenModeScreen(
 
 @Composable
 private fun ZenButton(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    IconButton(onClick = onClick, modifier = modifier.size(Space.x8)) {
-        Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(Space.x3))
+    IconButton(onClick = onClick, modifier = modifier.size(Space.x6)) {
+        Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
     }
 }

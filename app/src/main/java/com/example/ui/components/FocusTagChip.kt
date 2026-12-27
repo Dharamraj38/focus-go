@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.example.data.model.FocusTag
 import com.example.ui.theme.PillShape
 import com.example.ui.theme.Space
@@ -47,11 +48,11 @@ fun FocusTagChip(
 
     Row(
         modifier = modifier
-            .heightIn(min = Space.x6)
+            .heightIn(min = 36.dp)
             .glass(PillShape, tint = if (isSelected) MaterialTheme.activeTint else Color.Transparent)
             .selectable(selected = isSelected, role = Role.RadioButton, onClick = onSelect)
             .testTag("tag_chip_${tag.name.lowercase().replace(" ", "_")}")
-            .padding(horizontal = Space.x2),
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.x1)
     ) {

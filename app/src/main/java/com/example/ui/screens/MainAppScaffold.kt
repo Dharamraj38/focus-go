@@ -278,7 +278,7 @@ private fun GlassNavBar(current: NavDestination, onSelect: (NavDestination) -> U
             .hazeEffect(hazeState, style)
             .litRim(NavShape)
             .selectableGroup()
-            .padding(Space.x1)
+            .padding(Space.half)
             .testTag("bottom_nav_bar"),
         horizontalArrangement = Arrangement.spacedBy(Space.half)
     ) {
@@ -288,11 +288,11 @@ private fun GlassNavBar(current: NavDestination, onSelect: (NavDestination) -> U
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = Space.x7)
+                    .heightIn(min = Space.x6)
                     .clip(InnerShape)
                     .background(if (isSelected) MaterialTheme.activeTint else Color.Transparent)
                     .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(destination) })
-                    .padding(vertical = Space.x1)
+                    .padding(vertical = Space.half)
                     .testTag(destination.testTag),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
@@ -302,7 +302,7 @@ private fun GlassNavBar(current: NavDestination, onSelect: (NavDestination) -> U
                     imageVector = if (isSelected) destination.selectedIcon else destination.unselectedIcon,
                     contentDescription = null,
                     tint = color,
-                    modifier = Modifier.size(Space.x3)
+                    modifier = Modifier.size(20.dp)
                 )
                 FitText(
                     text = destination.title,
@@ -315,4 +315,4 @@ private fun GlassNavBar(current: NavDestination, onSelect: (NavDestination) -> U
     }
 }
 
-private val NavShape = RoundedCornerShape(24.dp)
+private val NavShape = RoundedCornerShape(20.dp)

@@ -136,7 +136,7 @@ fun ThemePaletteGallery(
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -152,7 +152,7 @@ fun ThemePaletteGallery(
                             imageVector = Icons.Default.Palette,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                         Text(
                             text = "Color Palettes",
@@ -226,19 +226,19 @@ private fun PaletteItemCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // 3 Color Swatch Preview
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(32.dp)
                         .clip(InnerShape)
                         .background(Brush.verticalGradient(listOf(previewColors.focusLight, previewColors.base))),
                     contentAlignment = Alignment.Center
@@ -246,7 +246,7 @@ private fun PaletteItemCard(
                     if (isSelected) {
                         Box(
                             modifier = Modifier
-                                .size(24.dp)
+                                .size(20.dp)
                                 .background(Color.White, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
@@ -285,7 +285,7 @@ private fun PaletteItemCard(
                 listOf(previewColors.accent, previewColors.mintStrong, previewColors.skyStrong).forEach { color ->
                     Box(
                         modifier = Modifier
-                            .size(16.dp)
+                            .size(12.dp)
                             .clip(CircleShape)
                             .background(color)
                     )

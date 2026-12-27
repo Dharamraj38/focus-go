@@ -79,7 +79,7 @@ fun DailyFocusGoalCard(
                     .fillMaxHeight()
                     .clickable(onClickLabel = "Adjust goal") { showEditDialog = true }
                     .testTag("daily_focus_goal_card")
-                    .padding(Space.x2)
+                    .padding(horizontal = Space.x2, vertical = 12.dp)
             ) {
                 StatNumber("${analytics.currentGoalValue}", "of ${analytics.targetGoalValue} $unitLabel")
                 Text(
@@ -110,7 +110,7 @@ fun DailyFocusGoalCard(
             )
 
             val streak = analytics.currentStreakDays
-            Column(modifier = Modifier.weight(1f).padding(Space.x2)) {
+            Column(modifier = Modifier.weight(1f).padding(horizontal = Space.x2, vertical = 12.dp)) {
                 StatNumber("$streak", if (streak == 1) "day" else "days")
                 Text(
                     text = when {
@@ -260,7 +260,7 @@ fun EditDailyGoalDialog(
                             ) {
                                 IconButton(
                                     onClick = { targetMinutes = (targetMinutes - 15).coerceAtLeast(15) },
-                                    modifier = Modifier.size(40.dp)
+                                    modifier = Modifier.size(36.dp)
                                 ) {
                                     Icon(Icons.Default.Remove, contentDescription = "Decrease")
                                 }
@@ -273,7 +273,7 @@ fun EditDailyGoalDialog(
                                 )
                                 IconButton(
                                     onClick = { targetMinutes = (targetMinutes + 15).coerceAtMost(600) },
-                                    modifier = Modifier.size(40.dp)
+                                    modifier = Modifier.size(36.dp)
                                 ) {
                                     Icon(Icons.Default.Add, contentDescription = "Increase")
                                 }
@@ -328,7 +328,7 @@ fun EditDailyGoalDialog(
                             ) {
                                 IconButton(
                                     onClick = { targetSessions = (targetSessions - 1).coerceAtLeast(1) },
-                                    modifier = Modifier.size(40.dp)
+                                    modifier = Modifier.size(36.dp)
                                 ) {
                                     Icon(Icons.Default.Remove, contentDescription = "Decrease")
                                 }
@@ -341,7 +341,7 @@ fun EditDailyGoalDialog(
                                 )
                                 IconButton(
                                     onClick = { targetSessions = (targetSessions + 1).coerceAtMost(30) },
-                                    modifier = Modifier.size(40.dp)
+                                    modifier = Modifier.size(36.dp)
                                 ) {
                                     Icon(Icons.Default.Add, contentDescription = "Increase")
                                 }

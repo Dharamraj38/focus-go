@@ -52,7 +52,7 @@ fun elapsedShare(remainingSeconds: Int, totalSeconds: Int): Float =
 
 /**
  * The timer, edge to edge. A session is one day of light: the sun rises on the left when it
- * starts and sets on the right when it ends. The countdown below it fills the screen width.
+ * starts and sets on the right when it ends. The countdown stands in the open sky below it.
  */
 @Composable
 fun TimerHero(
@@ -63,7 +63,7 @@ fun TimerHero(
     completedCycles: Int,
     targetCycles: Int,
     modifier: Modifier = Modifier,
-    height: Dp = 304.dp,
+    height: Dp = 256.dp,
     countdownTag: String = "timer_countdown_text"
 ) {
     val minutes = remainingSeconds / 60
@@ -76,9 +76,9 @@ fun TimerHero(
             .testTag("timer_hero"),
         contentAlignment = Alignment.BottomCenter
     ) {
-        // Sized to the screen, not to the text size setting: it is as large as it can get already.
-        val widthPerSize = if (minutes >= 100) 3.3f else 2.75f
-        val digits = min((maxWidth - Space.x4) / widthPerSize, height * 0.5f)
+        // About two thirds of the screen width. Sized to the screen, not to the text size setting:
+        // it is by far the largest text anyway.
+        val digits = min(maxWidth * if (minutes >= 100) 0.21f else 0.25f, height * 0.42f)
         val skyHeight = height - digits
 
         SunPath(
@@ -95,7 +95,7 @@ fun TimerHero(
                     TimerStatus.PAUSED -> "Paused"
                     TimerStatus.IDLE -> "Ready"
                 },
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
                 modifier = Modifier.testTag("timer_state_label")
@@ -149,7 +149,7 @@ private fun SunPath(elapsed: Float, running: Boolean, sun: Color, skyHeight: Dp)
     }
 
     Canvas(modifier = Modifier.fillMaxSize()) {
-        val top = Space.x4.toPx()
+        val top = Space.x3.toPx()
         val rise = (skyHeight.toPx() - top).coerceIn(1f, size.width * 0.45f)
         val half = size.width / 2f
         // Circle through both screen edges and the highest point.
@@ -158,8 +158,8 @@ private fun SunPath(elapsed: Float, running: Boolean, sun: Color, skyHeight: Dp)
         val reach = asin((half / radius).coerceAtMost(1f))
         val degrees = Math.toDegrees(reach.toDouble()).toFloat()
         // The sun itself always stays completely on the screen.
-        val sunRadius = Space.x2.toPx()
-        val limit = asin(((half - Space.x4.toPx()) / radius).coerceIn(0f, 1f))
+        val sunRadius = 12.dp.toPx()
+        val limit = asin(((half - Space.x3.toPx()) / radius).coerceIn(0f, 1f))
         val angle = -limit + 2f * limit * position
         val sunAt = Offset(center.x + radius * sin(angle), center.y - radius * cos(angle))
         val box = Size(radius * 2f, radius * 2f)
@@ -167,7 +167,7 @@ private fun SunPath(elapsed: Float, running: Boolean, sun: Color, skyHeight: Dp)
 
         // Light in the air around the sun
         val glow = light.color.value.takeIf { it.alpha > 0f } ?: sun
-        val airRadius = size.width * 0.62f
+        val airRadius = size.width * 0.55f
         drawCircle(
             brush = Brush.radialGradient(
                 0f to glow.copy(alpha = if (soft.isDark) 0.62f else 0.95f),
@@ -188,7 +188,7 @@ private fun SunPath(elapsed: Float, running: Boolean, sun: Color, skyHeight: Dp)
             useCenter = false,
             topLeft = corner,
             size = box,
-            style = Stroke(2.dp.toPx())
+            style = Stroke(1.5.dp.toPx())
         )
         drawArc(
             brush = Brush.horizontalGradient(
@@ -201,7 +201,7 @@ private fun SunPath(elapsed: Float, running: Boolean, sun: Color, skyHeight: Dp)
             useCenter = false,
             topLeft = corner,
             size = box,
-            style = Stroke(4.dp.toPx(), cap = StrokeCap.Butt)
+            style = Stroke(3.dp.toPx(), cap = StrokeCap.Butt)
         )
 
         // The sun: a hot center and a soft edge

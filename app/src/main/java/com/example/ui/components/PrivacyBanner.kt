@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import com.example.ui.theme.Space
 
 @Composable
@@ -23,7 +24,7 @@ fun PrivacyBadge(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = Space.x2)
+            .padding(vertical = Space.x1)
             .testTag("privacy_badge"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.x1, Alignment.CenterHorizontally)
@@ -32,7 +33,7 @@ fun PrivacyBadge(
             imageVector = Icons.Default.Lock,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(Space.x2)
+            modifier = Modifier.size(12.dp)
         )
         Text(
             text = "Private: everything stays on this phone",

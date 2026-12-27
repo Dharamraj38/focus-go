@@ -90,13 +90,13 @@ fun WeeklyBarChart(
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Bar Columns Row
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(200.dp),
+                    .height(144.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Bottom
             ) {
@@ -122,14 +122,14 @@ fun WeeklyBarChart(
                         if (bar.minutes > 0) {
                             FitText(
                                 text = "${bar.minutes}",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 13.sp),
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         } else {
                             Text(
                                 text = "-",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 13.sp),
+                                style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -140,7 +140,7 @@ fun WeeklyBarChart(
                         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.BottomCenter) {
                             Box(
                                 modifier = Modifier
-                                    .width(32.dp)
+                                    .width(24.dp)
                                     .fillMaxHeight(animatedHeight)
                                     .background(
                                         color = if (bar.minutes > 0 && (bar.isToday || isSelected)) MaterialTheme.soft.accent else if (bar.minutes > 0) MaterialTheme.soft.accent.copy(alpha = 0.4f) else MaterialTheme.soft.inner,
@@ -155,7 +155,6 @@ fun WeeklyBarChart(
                         FitText(
                             text = if (bar.isToday) "Today" else bar.dayLabel,
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 13.sp,
                                 fontWeight = if (bar.isToday || isSelected) FontWeight.Bold else FontWeight.Medium
                             ),
                             color = MaterialTheme.colorScheme.onSurface

@@ -84,7 +84,7 @@ fun FocusHeatmapCard(
             .fillMaxWidth()
             .testTag("focus_heatmap_card")
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CardHeader(
                 icon = Icons.Default.DateRange,
                 title = "Focus Calendar",
@@ -184,7 +184,7 @@ fun InsightsCard(
             .fillMaxWidth()
             .testTag("insights_card")
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CardHeader(
                 icon = Icons.Default.Insights,
                 title = "Insights",
@@ -238,7 +238,7 @@ fun InsightsCard(
 
 @Composable
 private fun InsightRow(icon: ImageVector, label: String, value: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(
             modifier = Modifier
                 .size(32.dp)
@@ -274,7 +274,7 @@ fun AchievementsCard(
             .fillMaxWidth()
             .testTag("achievements_card")
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CardHeader(
                 icon = Icons.Default.EmojiEvents,
                 title = "Achievements",
@@ -283,11 +283,11 @@ fun AchievementsCard(
             visible.forEach { achievement ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(32.dp)
                             .background(
                                 if (achievement.unlocked) MaterialTheme.activeTint else MaterialTheme.soft.inner,
                                 CircleShape
@@ -298,7 +298,7 @@ fun AchievementsCard(
                             imageVector = if (achievement.unlocked) Icons.Default.EmojiEvents else Icons.Default.Lock,
                             contentDescription = null,
                             tint = if (achievement.unlocked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                     Column(modifier = Modifier.weight(1f)) {
@@ -348,7 +348,7 @@ fun AchievementsCard(
 @Composable
 private fun CardHeader(icon: ImageVector, title: String, subtitle: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
         Column {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

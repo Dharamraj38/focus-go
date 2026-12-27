@@ -45,7 +45,7 @@ fun SummaryStatsSection(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = Space.x3)
+                .padding(vertical = Space.x2)
                 .testTag("today_goal_card")
         ) {
             Row {
@@ -60,19 +60,19 @@ fun SummaryStatsSection(
                 Spacer(modifier = Modifier.width(Space.x1))
                 FitText(
                     text = "of ${analytics.targetGoalValue} ${if (byMinutes) "min" else "sessions"} today",
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.alignByBaseline()
                 )
             }
-            Spacer(modifier = Modifier.height(Space.x2))
+            Spacer(modifier = Modifier.height(Space.x1))
             LinearProgressIndicator(
                 progress = { animatedProgress },
-                modifier = Modifier.fillMaxWidth().height(Space.x1),
+                modifier = Modifier.fillMaxWidth().height(Space.half),
                 color = soft.accent,
                 trackColor = soft.inner,
                 strokeCap = StrokeCap.Round,
-                gapSize = (-8).dp,
+                gapSize = (-4).dp,
                 drawStopIndicator = {}
             )
             Spacer(modifier = Modifier.height(Space.x1))

@@ -52,7 +52,7 @@ The tests are in `app/src/test`. `ReadmeScreenshots` creates the pictures above 
 - **Hierarchy**: the countdown is the largest thing on the screen and there is one solid button.
   Panels are clear glass; strong color is kept for the light and for live data.
 - **Spacing** follows an 8 point grid (`Space` in `ui/theme/Space.kt`, with a 4 point half step).
-- **Type** uses nine sizes from 12 to 72, plus the countdown, which is sized to the screen (`Type.kt`).
+- **Type** uses nine sizes from 12 to 56, plus the countdown, which is sized to the screen (`Type.kt`).
 - **Contrast**: `ThemeContrastTest` checks text at 4.5:1 in every palette, mode and phase.
 
 ## Credits

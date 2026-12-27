@@ -101,7 +101,7 @@ private fun TimeSlotCard(
                 imageVector = icon,
                 contentDescription = null,
                 tint = color,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.height(8.dp))
             FitText(

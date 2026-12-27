@@ -54,7 +54,7 @@ fun TagDistributionChart(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             if (tagStats.isEmpty() || tagStats.all { it.totalMinutes == 0 }) {
                 Box(
@@ -72,16 +72,16 @@ fun TagDistributionChart(
             } else {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    CategoryRing(tagStats, Modifier.size(104.dp))
+                    CategoryRing(tagStats, Modifier.size(88.dp))
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         tagStats.forEach { stat ->
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Box(modifier = Modifier.size(16.dp).background(Color(stat.colorHex), CircleShape))
+                                Box(modifier = Modifier.size(8.dp).background(Color(stat.colorHex), CircleShape))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = stat.tagName,

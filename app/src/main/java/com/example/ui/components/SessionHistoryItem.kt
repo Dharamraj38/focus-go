@@ -74,13 +74,13 @@ fun SessionHistoryItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.weight(1f).padding(end = 8.dp)
             ) {
                 // Color Dot
@@ -167,7 +167,7 @@ fun SessionHistoryItem(
                 IconButton(
                     onClick = onDelete,
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(32.dp)
                         .testTag("delete_session_${session.id}")
                 ) {
                     Icon(

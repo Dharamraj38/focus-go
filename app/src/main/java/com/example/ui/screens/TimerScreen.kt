@@ -135,7 +135,7 @@ fun TimerScreen(
         Spacer(modifier = Modifier.height(Space.x1))
 
         // Slightly lower on short screens, so that Start stays visible without scrolling.
-        val heroHeight = (LocalConfiguration.current.screenHeightDp * 0.38f).dp.coerceIn(232.dp, 328.dp)
+        val heroHeight = (LocalConfiguration.current.screenHeightDp * 0.31f).dp.coerceIn(200.dp, 264.dp)
         TimerHero(
             remainingSeconds = state.remainingSeconds,
             totalSeconds = state.totalPhaseDurationSeconds,
@@ -149,8 +149,8 @@ fun TimerScreen(
         Spacer(modifier = Modifier.height(Space.x2))
 
         // What you work on and the controls belong together, so they share one pane.
-        GlassPanel(modifier = Modifier.padding(horizontal = Space.x2).fillMaxWidth(), shape = RoundedCornerShape(Space.x5)) {
-            Column(modifier = Modifier.padding(Space.x2), verticalArrangement = Arrangement.spacedBy(Space.x2)) {
+        GlassPanel(modifier = Modifier.padding(horizontal = Space.x2).fillMaxWidth(), shape = RoundedCornerShape(Space.x4)) {
+            Column(modifier = Modifier.padding(Space.x2), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val activeTask = state.activeTask
                 if (state.currentPhase != SessionType.FOCUS) {
                     Text(
@@ -187,13 +187,13 @@ fun TimerScreen(
                         contentPadding = PaddingValues(horizontal = Space.x2),
                         modifier = Modifier
                             .weight(1f)
-                            .height(Space.x8)
+                            .height(Space.x6)
                             .testTag("timer_play_pause_button")
                     ) {
                         Icon(
                             imageVector = if (isRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
                             contentDescription = null,
-                            modifier = Modifier.size(Space.x3)
+                            modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(Space.x1))
                         FitText(
@@ -202,7 +202,7 @@ fun TimerScreen(
                                 state.timerStatus == TimerStatus.PAUSED -> "Resume"
                                 else -> "Start"
                             },
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.titleMedium,
                             color = LocalContentColor.current
                         )
                     }
@@ -311,7 +311,7 @@ private fun PhaseTabs(current: SessionType, onSwitchPhase: (SessionType) -> Unit
             Box(
                 modifier = Modifier
                     .weight(if (phase == SessionType.FOCUS) 0.8f else 1f)
-                    .heightIn(min = Space.x6)
+                    .heightIn(min = 36.dp)
                     .then(if (isSelected) Modifier.glass(PillShape, raised = true) else Modifier.clip(PillShape))
                     .selectable(selected = isSelected, role = Role.Tab, onClick = { onSwitchPhase(phase) })
                     .padding(horizontal = Space.x1)
@@ -336,10 +336,10 @@ private fun SideButton(icon: ImageVector, label: String, onClick: () -> Unit, mo
         shape = PillShape,
         color = MaterialTheme.soft.inner,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        modifier = modifier.size(Space.x8)
+        modifier = modifier.size(Space.x6)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(imageVector = icon, contentDescription = label, modifier = Modifier.size(Space.x3))
+            Icon(imageVector = icon, contentDescription = label, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -348,7 +348,7 @@ private fun SideButton(icon: ImageVector, label: String, onClick: () -> Unit, mo
 private fun QuickAction(icon: ImageVector, text: String, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
-            .heightIn(min = Space.x7)
+            .heightIn(min = Space.x5)
             .glass(PillShape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = Space.x2),
@@ -359,7 +359,7 @@ private fun QuickAction(icon: ImageVector, text: String, label: String, onClick:
             imageVector = icon,
             contentDescription = if (label == text) null else label,
             tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(Space.x3)
+            modifier = Modifier.size(20.dp)
         )
         Spacer(modifier = Modifier.width(Space.x1))
         FitText(text = text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
@@ -384,13 +384,13 @@ private fun TaskNoteField(note: String, onSetTaskNote: (String) -> Unit, onPickT
                 placeholder = {
                     Text(
                         "What are you working on?",
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 },
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Color.Transparent,
@@ -430,7 +430,7 @@ private fun ActiveTaskLine(
         Column(modifier = Modifier.weight(1f).padding(start = Space.x1)) {
             Text(
                 text = task.title,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

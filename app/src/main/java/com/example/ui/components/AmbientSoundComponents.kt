@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.ui.draw.scale
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -47,8 +48,6 @@ import androidx.compose.material.icons.filled.Waves
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -294,8 +293,8 @@ private fun MixerChip(
             .background(background)
             .border(if (selected) 1.5.dp else 1.dp, border, shape)
             .then(modifier)
-            .heightIn(min = 48.dp)
-            .padding(horizontal = 16.dp),
+            .heightIn(min = 36.dp)
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -340,15 +339,11 @@ private fun LevelRow(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.width(96.dp)
         )
-        Slider(
+        SlimSlider(
             value = level,
             onValueChange = onLevelChange,
             valueRange = minimum..1f,
-            colors = SliderDefaults.colors(
-                thumbColor = accent,
-                activeTrackColor = accent,
-                inactiveTrackColor = MaterialTheme.soft.inner
-            ),
+            color = accent,
             modifier = Modifier
                 .weight(1f)
                 .semantics { contentDescription = "$label volume" }
@@ -369,16 +364,22 @@ private fun LevelRow(
 private fun PlayPauseButton(isPlaying: Boolean, accent: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(
         onClick = onClick,
-        modifier = modifier
-            .size(48.dp)
-            .background(if (isPlaying) accent else MaterialTheme.soft.inner, CircleShape)
+        modifier = modifier.size(36.dp)
     ) {
-        Icon(
-            imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-            contentDescription = if (isPlaying) "Pause soundscape" else "Play soundscape",
-            tint = if (isPlaying) Color.White else MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(24.dp)
-        )
+        // The circle is drawn here because IconButton itself never gets smaller than 48dp.
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .background(if (isPlaying) accent else MaterialTheme.soft.inner, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                contentDescription = if (isPlaying) "Pause soundscape" else "Play soundscape",
+                tint = if (isPlaying) Color.White else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(20.dp)
+            )
+        }
     }
 }
 
@@ -401,7 +402,7 @@ fun AmbientSoundQuickBar(
             .fillMaxWidth()
             .testTag("ambient_sound_quick_bar")
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -415,7 +416,7 @@ fun AmbientSoundQuickBar(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(32.dp)
                             .background(
                                 if (isPlaying) accent.copy(alpha = 0.18f) else MaterialTheme.soft.inner,
                                 CircleShape
@@ -426,7 +427,7 @@ fun AmbientSoundQuickBar(
                             imageVector = mainSound?.let(::getAmbientIcon) ?: Icons.Default.Headphones,
                             contentDescription = null,
                             tint = if (isPlaying) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                     Column(modifier = Modifier.weight(1f, fill = false)) {
@@ -462,14 +463,14 @@ fun AmbientSoundQuickBar(
                 IconButton(
                     onClick = { isExpanded = !isExpanded },
                     modifier = Modifier
-                        .size(48.dp)
+                        .size(36.dp)
                         .testTag("ambient_expand_button")
                 ) {
                     Icon(
                         imageVector = Icons.Default.Tune,
                         contentDescription = "Sound mixer",
                         tint = if (isExpanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
@@ -503,7 +504,7 @@ fun FullAmbientSoundSettingsSection(
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -513,7 +514,7 @@ fun FullAmbientSoundSettingsSection(
                     imageVector = Icons.Default.Headphones,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(20.dp)
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -564,7 +565,7 @@ fun FullAmbientSoundSettingsSection(
                         checkedThumbColor = if (MaterialTheme.soft.isDark) MaterialTheme.soft.onInk else Color.White,
                         checkedTrackColor = MaterialTheme.soft.accent
                     ),
-                    modifier = Modifier.testTag("switch_ambient_only_focus")
+                    modifier = Modifier.scale(0.8f).testTag("switch_ambient_only_focus")
                 )
             }
         }

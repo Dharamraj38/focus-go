@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.draw.scale
 import android.Manifest
 import android.app.TimePickerDialog
 import android.content.ActivityNotFoundException
@@ -179,7 +180,7 @@ fun SettingsScreen(
             .padding(contentPadding)
             .padding(horizontal = Space.x2, vertical = Space.x2),
         // Wide gaps between sections, narrow ones inside them
-        verticalArrangement = Arrangement.spacedBy(Space.x4)
+        verticalArrangement = Arrangement.spacedBy(Space.x3)
     ) {
         // Header
         Column {
@@ -226,7 +227,7 @@ fun SettingsScreen(
             )
 
             GlassPanel(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(Space.x2), verticalArrangement = Arrangement.spacedBy(Space.x3)) {
+                Column(modifier = Modifier.padding(Space.x2), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     DurationStepperCard(
                         title = "Focus",
                         subtitle = "One session",
@@ -288,7 +289,7 @@ fun SettingsScreen(
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     // Auto-start breaks
                     ToggleRow(
@@ -350,7 +351,7 @@ fun SettingsScreen(
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     StatusRow(
                         icon = Icons.Default.Notifications,
@@ -511,7 +512,7 @@ fun SettingsScreen(
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(16.dp)
+                                        .size(12.dp)
                                         .background(color, shape = CircleShape)
                                 )
                                 Text(
@@ -562,7 +563,7 @@ fun SettingsScreen(
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -572,7 +573,7 @@ fun SettingsScreen(
                             imageVector = Icons.Default.Security,
                             contentDescription = null,
                             tint = secondaryColor,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                         Column {
                             Text(
@@ -825,7 +826,7 @@ private fun ToggleRow(
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(20.dp)
             )
             Column {
                 Text(
@@ -849,7 +850,7 @@ private fun ToggleRow(
                 checkedThumbColor = if (MaterialTheme.soft.isDark) MaterialTheme.soft.onInk else Color.White,
                 checkedTrackColor = MaterialTheme.soft.accent
             ),
-            modifier = Modifier.testTag(testTag)
+            modifier = Modifier.scale(0.8f).testTag(testTag)
         )
     }
 }
@@ -875,7 +876,7 @@ private fun StatusRow(
             imageVector = icon,
             contentDescription = null,
             tint = if (ok) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
-            modifier = Modifier.size(24.dp)
+            modifier = Modifier.size(20.dp)
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -895,7 +896,7 @@ private fun StatusRow(
                 imageVector = Icons.Default.CheckCircle,
                 contentDescription = "Enabled",
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(20.dp)
             )
         } else {
             TextButton(onClick = onAction) { Text(actionLabel) }

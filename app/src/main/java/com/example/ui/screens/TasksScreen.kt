@@ -127,7 +127,7 @@ fun TasksScreen(
                 shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.soft.ink, contentColor = MaterialTheme.soft.onInk),
                 contentPadding = PaddingValues(horizontal = 16.dp),
-                modifier = Modifier.height(Space.x6).testTag("add_task_button")
+                modifier = Modifier.height(Space.x5).testTag("add_task_button")
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(8.dp))
@@ -237,13 +237,13 @@ private fun PlanSummaryCard(openTasks: List<FocusTask>, config: PomodoroConfig) 
         modifier = Modifier.fillMaxWidth().testTag("plan_summary_card")
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(36.dp)
                     .background(MaterialTheme.soft.inner, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
@@ -337,7 +337,7 @@ private fun TaskRow(
             .testTag("task_row_${task.id}")
     ) {
         Row(
-            modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Checkbox(
@@ -348,7 +348,7 @@ private fun TaskRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = task.title,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = if (task.isDone) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                     textDecoration = if (task.isDone) TextDecoration.LineThrough else null,
@@ -387,9 +387,9 @@ private fun TaskRow(
                 FilledTonalIconButton(
                     colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = MaterialTheme.soft.inner, contentColor = MaterialTheme.colorScheme.onSurface),
                     onClick = onFocus,
-                    modifier = Modifier.size(40.dp).testTag("focus_task_${task.id}")
+                    modifier = Modifier.size(32.dp).testTag("focus_task_${task.id}")
                 ) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = "Focus on this task", modifier = Modifier.size(24.dp))
+                    Icon(Icons.Default.PlayArrow, contentDescription = "Focus on this task", modifier = Modifier.size(16.dp))
                 }
             }
             Box {
@@ -453,7 +453,7 @@ private fun TaskEditorDialog(
                 Text("Estimated pomodoros", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     FilledTonalIconButton(onClick = { estimate = (estimate - 1).coerceAtLeast(1) }) {
                         Icon(Icons.Default.Remove, contentDescription = "Fewer")

@@ -15,8 +15,6 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -101,7 +99,7 @@ fun DurationStepperCard(
                         },
                         enabled = valueMinutes > range.first,
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(36.dp)
                             .testTag("${testTagPrefix}_minus")
                     ) {
                         Icon(
@@ -117,7 +115,7 @@ fun DurationStepperCard(
                     ) {
                         Text(
                             text = "$valueMinutes $unit",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = accentColor,
                             maxLines = 1,
@@ -135,7 +133,7 @@ fun DurationStepperCard(
                         },
                         enabled = valueMinutes < range.last,
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(36.dp)
                             .testTag("${testTagPrefix}_plus")
                     ) {
                         Icon(
@@ -150,7 +148,7 @@ fun DurationStepperCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             // Slider
-            Slider(
+            SlimSlider(
                 value = valueMinutes.toFloat(),
                 // Snapped here instead of with `steps`, which draws a dot for every minute.
                 onValueChange = {
@@ -158,11 +156,7 @@ fun DurationStepperCard(
                     if (next != valueMinutes) onValueChange(next)
                 },
                 valueRange = range.first.toFloat()..range.last.toFloat(),
-                colors = SliderDefaults.colors(
-                    thumbColor = accentColor,
-                    activeTrackColor = accentColor,
-                    inactiveTrackColor = MaterialTheme.soft.inner
-                ),
+                color = accentColor,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("${testTagPrefix}_slider")
@@ -199,7 +193,7 @@ Row(
                         .testTag("preset_${preset.name.lowercase().replace(" ", "_").replace("/", "_")}")
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp, horizontal = 8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         FitText(
@@ -239,7 +233,7 @@ fun DailyGoalSettingsCard(
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -338,18 +332,14 @@ fun DailyGoalSettingsCard(
                     }
                 }
 
-                Slider(
+                SlimSlider(
                     value = config.dailyGoalMinutes.toFloat(),
                     onValueChange = {
                         val next = (it / 15f).roundToInt() * 15
                         if (next != config.dailyGoalMinutes) onUpdateConfig(config.copy(dailyGoalMinutes = next))
                     },
                     valueRange = 15f..480f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = accentColor,
-                        activeTrackColor = accentColor,
-                        inactiveTrackColor = MaterialTheme.soft.inner
-                    ),
+                    color = accentColor,
                     modifier = Modifier.fillMaxWidth().testTag("stepper_daily_goal_slider")
                 )
             } else {
@@ -379,18 +369,14 @@ fun DailyGoalSettingsCard(
                     }
                 }
 
-                Slider(
+                SlimSlider(
                     value = config.dailyGoalSessions.toFloat(),
                     onValueChange = {
                         val next = it.roundToInt()
                         if (next != config.dailyGoalSessions) onUpdateConfig(config.copy(dailyGoalSessions = next))
                     },
                     valueRange = 1f..20f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = accentColor,
-                        activeTrackColor = accentColor,
-                        inactiveTrackColor = MaterialTheme.soft.inner
-                    ),
+                    color = accentColor,
                     modifier = Modifier.fillMaxWidth().testTag("stepper_daily_sessions_slider")
                 )
             }
