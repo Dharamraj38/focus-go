@@ -1,50 +1,32 @@
 package com.example.ui.components
 
-import com.example.ui.theme.readableOn
-import com.example.ui.theme.soft
-import com.example.ui.theme.BlockShape
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.HourglassBottom
-import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -57,15 +39,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.analytics.FocusAnalyticsSummary
 import com.example.data.model.DailyGoalType
+import com.example.ui.theme.GlassPanel
+import com.example.ui.theme.InnerShape
+import com.example.ui.theme.Space
+import com.example.ui.theme.readableOn
+import com.example.ui.theme.soft
 
 val MINUTE_PRESETS = listOf(30, 60, 90, 120, 180, 240)
 val SESSION_PRESETS = listOf(2, 4, 6, 8, 10)
@@ -86,79 +71,54 @@ fun DailyFocusGoalCard(
     val unitLabel = if (analytics.goalType == DailyGoalType.MINUTES) "min" else "sessions"
     val soft = MaterialTheme.soft
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Max),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Surface(
-            onClick = { showEditDialog = true },
-            shape = BlockShape,
-            color = soft.mint,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .testTag("daily_focus_goal_card")
-        ) {
-            Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
-                FitText(
-                    text = "${analytics.currentGoalValue} of ${analytics.targetGoalValue} $unitLabel",
-                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp),
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+    GlassPanel(modifier = modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max)) {
+            Column(
+                modifier = Modifier
+                    .weight(1.3f)
+                    .fillMaxHeight()
+                    .clickable(onClickLabel = "Adjust goal") { showEditDialog = true }
+                    .testTag("daily_focus_goal_card")
+                    .padding(Space.x2)
+            ) {
+                StatNumber("${analytics.currentGoalValue}", "of ${analytics.targetGoalValue} $unitLabel")
+                Text(
+                    text = if (analytics.isGoalAchieved) "goal reached" else "today",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = if (analytics.isGoalAchieved) "goal reached" else "today",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Icon(
-                        imageVector = Icons.Default.Tune,
-                        contentDescription = "Adjust Goal",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Space.x1).weight(1f))
                 LinearProgressIndicator(
                     progress = { animatedProgress },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(8.dp),
-                    color = soft.mintStrong,
+                        .height(Space.half),
+                    color = soft.accent,
                     trackColor = soft.inner,
                     strokeCap = StrokeCap.Round,
-                    gapSize = (-8).dp,
+                    gapSize = (-4).dp,
                     drawStopIndicator = {}
                 )
             }
-        }
 
-        Surface(
-            shape = BlockShape,
-            color = soft.butter,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-        ) {
+            Box(
+                modifier = Modifier
+                    .padding(vertical = Space.x2)
+                    .fillMaxHeight()
+                    .width(1.dp)
+                    .background(soft.inner)
+            )
+
             val streak = analytics.currentStreakDays
-            Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
-                FitText(
-                    text = if (streak == 1) "1 day" else "$streak days",
-                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp),
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+            Column(modifier = Modifier.weight(1f).padding(Space.x2)) {
+                StatNumber("$streak", if (streak == 1) "day" else "days")
                 Text(
                     text = when {
                         streak == 0 -> "focus today to start a streak"
                         streak >= analytics.bestStreakDays -> "streak, your best"
                         else -> "streak, best is ${analytics.bestStreakDays}"
                     },
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -176,6 +136,28 @@ fun DailyFocusGoalCard(
                 onUpdateGoal(type, value)
                 showEditDialog = false
             }
+        )
+    }
+}
+
+/** The number leads, its unit follows quietly. */
+@Composable
+private fun StatNumber(value: String, unit: String) {
+    Row {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.alignByBaseline()
+        )
+        Spacer(modifier = Modifier.width(Space.half))
+        FitText(
+            text = unit,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.alignByBaseline()
         )
     }
 }
@@ -211,7 +193,7 @@ fun EditDailyGoalDialog(
         },
         text = {
             Column(
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
@@ -222,7 +204,7 @@ fun EditDailyGoalDialog(
 
                 // Metric Toggle (Minutes vs Sessions)
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = InnerShape,
                     color = MaterialTheme.soft.inner,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -235,11 +217,11 @@ fun EditDailyGoalDialog(
                         DailyGoalType.entries.forEach { type ->
                             val isSelected = selectedType == type
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
+                                shape = InnerShape,
                                 color = if (isSelected) primaryColor else Color.Transparent,
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .clip(InnerShape)
                                     .clickable { selectedType = type }
                                     .testTag("goal_type_${type.name.lowercase()}")
                             ) {
@@ -278,7 +260,7 @@ fun EditDailyGoalDialog(
                             ) {
                                 IconButton(
                                     onClick = { targetMinutes = (targetMinutes - 15).coerceAtLeast(15) },
-                                    modifier = Modifier.size(36.dp)
+                                    modifier = Modifier.size(40.dp)
                                 ) {
                                     Icon(Icons.Default.Remove, contentDescription = "Decrease")
                                 }
@@ -291,7 +273,7 @@ fun EditDailyGoalDialog(
                                 )
                                 IconButton(
                                     onClick = { targetMinutes = (targetMinutes + 15).coerceAtMost(600) },
-                                    modifier = Modifier.size(36.dp)
+                                    modifier = Modifier.size(40.dp)
                                 ) {
                                     Icon(Icons.Default.Add, contentDescription = "Increase")
                                 }
@@ -301,12 +283,12 @@ fun EditDailyGoalDialog(
                         // Presets
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             MINUTE_PRESETS.take(4).forEach { min ->
                                 val isSelected = targetMinutes == min
                                 Surface(
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = InnerShape,
                                     color = if (isSelected) primaryColor.copy(alpha = 0.15f) else MaterialTheme.soft.inner,
                                     border = if (isSelected) BorderStroke(1.dp, primaryColor) else null,
                                     modifier = Modifier
@@ -318,7 +300,7 @@ fun EditDailyGoalDialog(
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                         color = if (isSelected) primaryColor else MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.padding(vertical = 6.dp),
+                                        modifier = Modifier.padding(vertical = 8.dp),
                                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                     )
                                 }
@@ -346,7 +328,7 @@ fun EditDailyGoalDialog(
                             ) {
                                 IconButton(
                                     onClick = { targetSessions = (targetSessions - 1).coerceAtLeast(1) },
-                                    modifier = Modifier.size(36.dp)
+                                    modifier = Modifier.size(40.dp)
                                 ) {
                                     Icon(Icons.Default.Remove, contentDescription = "Decrease")
                                 }
@@ -359,7 +341,7 @@ fun EditDailyGoalDialog(
                                 )
                                 IconButton(
                                     onClick = { targetSessions = (targetSessions + 1).coerceAtMost(30) },
-                                    modifier = Modifier.size(36.dp)
+                                    modifier = Modifier.size(40.dp)
                                 ) {
                                     Icon(Icons.Default.Add, contentDescription = "Increase")
                                 }
@@ -369,12 +351,12 @@ fun EditDailyGoalDialog(
                         // Presets
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             SESSION_PRESETS.forEach { sess ->
                                 val isSelected = targetSessions == sess
                                 Surface(
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = InnerShape,
                                     color = if (isSelected) primaryColor.copy(alpha = 0.15f) else MaterialTheme.soft.inner,
                                     border = if (isSelected) BorderStroke(1.dp, primaryColor) else null,
                                     modifier = Modifier
@@ -386,7 +368,7 @@ fun EditDailyGoalDialog(
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                         color = if (isSelected) primaryColor else MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.padding(vertical = 6.dp),
+                                        modifier = Modifier.padding(vertical = 8.dp),
                                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                     )
                                 }

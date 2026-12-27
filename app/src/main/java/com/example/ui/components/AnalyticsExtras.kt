@@ -1,9 +1,5 @@
 package com.example.ui.components
 
-import com.example.ui.theme.soft
-import com.example.ui.theme.BlockShape
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,8 +27,6 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Timelapse
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.filled.Whatshot
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -49,13 +43,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.analytics.Achievement
 import com.example.analytics.FocusInsights
 import com.example.analytics.HeatmapDay
+import com.example.ui.theme.GlassPanel
+import com.example.ui.theme.activeTint
+import com.example.ui.theme.soft
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -80,14 +79,12 @@ fun FocusHeatmapCard(
     val dayLabelSize = with(LocalDensity.current) { 9.dp.toSp() }
     val activeDays = weeks.flatten().count { it.minutes > 0 }
 
-    Card(
-        shape = BlockShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.soft.neutral),
+    GlassPanel(
         modifier = modifier
             .fillMaxWidth()
             .testTag("focus_heatmap_card")
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             CardHeader(
                 icon = Icons.Default.DateRange,
                 title = "Focus Calendar",
@@ -96,9 +93,9 @@ fun FocusHeatmapCard(
 
             Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                 // Day-of-week labels from the first column
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     weeks.firstOrNull()?.forEach { day ->
-                        Box(modifier = Modifier.size(14.dp), contentAlignment = Alignment.Center) {
+                        Box(modifier = Modifier.size(12.dp), contentAlignment = Alignment.Center) {
                             Text(
                                 text = dayLetterFormat.format(Date(day.dayStartMs)).take(1),
                                 // Sized to the calendar squares, which do not grow with the text size.
@@ -115,8 +112,8 @@ fun FocusHeatmapCard(
                 Spacer(modifier = Modifier.width(4.dp))
                 weeks.forEach { week ->
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(3.dp),
-                        modifier = Modifier.padding(end = 3.dp)
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.padding(end = 4.dp)
                     ) {
                         week.forEach { day ->
                             val intensity = if (maxMinutes > 0) day.minutes.toFloat() / maxMinutes else 0f
@@ -127,12 +124,12 @@ fun FocusHeatmapCard(
                             }
                             Box(
                                 modifier = Modifier
-                                    .size(14.dp)
-                                    .clip(RoundedCornerShape(5.dp))
+                                    .size(12.dp)
+                                    .clip(RoundedCornerShape(4.dp))
                                     .background(color)
                                     .then(
                                         if (day.isToday) {
-                                            Modifier.border(1.5.dp, todayOutline, RoundedCornerShape(5.dp))
+                                            Modifier.border(1.5.dp, todayOutline, RoundedCornerShape(4.dp))
                                         } else {
                                             Modifier
                                         }
@@ -161,7 +158,7 @@ fun FocusHeatmapCard(
                     Box(
                         modifier = Modifier
                             .padding(horizontal = 1.dp)
-                            .size(10.dp)
+                            .size(8.dp)
                             .clip(RoundedCornerShape(2.dp))
                             .background(if (level == 0f) empty else accent.copy(alpha = 0.25f + 0.75f * level))
                     )
@@ -182,14 +179,12 @@ fun InsightsCard(
     insights: FocusInsights,
     modifier: Modifier = Modifier
 ) {
-    Card(
-        shape = BlockShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.soft.lilac),
+    GlassPanel(
         modifier = modifier
             .fillMaxWidth()
             .testTag("insights_card")
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             CardHeader(
                 icon = Icons.Default.Insights,
                 title = "Insights",
@@ -243,14 +238,14 @@ fun InsightsCard(
 
 @Composable
 private fun InsightRow(icon: ImageVector, label: String, value: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Box(
             modifier = Modifier
-                .size(34.dp)
+                .size(32.dp)
                 .background(MaterialTheme.soft.inner, CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(16.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -274,14 +269,12 @@ fun AchievementsCard(
     val ordered = achievements.sortedWith(compareByDescending<Achievement> { it.unlocked }.thenByDescending { it.progress })
     val visible = if (expanded) ordered else ordered.take(4)
 
-    Card(
-        shape = BlockShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.soft.neutral),
+    GlassPanel(
         modifier = modifier
             .fillMaxWidth()
             .testTag("achievements_card")
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             CardHeader(
                 icon = Icons.Default.EmojiEvents,
                 title = "Achievements",
@@ -290,13 +283,13 @@ fun AchievementsCard(
             visible.forEach { achievement ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(38.dp)
+                            .size(40.dp)
                             .background(
-                                if (achievement.unlocked) MaterialTheme.soft.butter else MaterialTheme.soft.inner,
+                                if (achievement.unlocked) MaterialTheme.activeTint else MaterialTheme.soft.inner,
                                 CircleShape
                             ),
                         contentAlignment = Alignment.Center
@@ -305,7 +298,7 @@ fun AchievementsCard(
                             imageVector = if (achievement.unlocked) Icons.Default.EmojiEvents else Icons.Default.Lock,
                             contentDescription = null,
                             tint = if (achievement.unlocked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(24.dp)
                         )
                     }
                     Column(modifier = Modifier.weight(1f)) {
@@ -354,8 +347,8 @@ fun AchievementsCard(
 
 @Composable
 private fun CardHeader(icon: ImageVector, title: String, subtitle: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
         Column {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

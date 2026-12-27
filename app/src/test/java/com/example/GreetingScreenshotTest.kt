@@ -3,7 +3,7 @@ package com.example
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.example.data.model.SessionType
-import com.example.ui.components.CircularTimerDisplay
+import com.example.ui.components.TimerHero
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.viewmodel.TimerStatus
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -26,7 +26,7 @@ class GreetingScreenshotTest {
   fun greeting_screenshot() {
     composeTestRule.setContent {
       MyApplicationTheme {
-        CircularTimerDisplay(
+        TimerHero(
           remainingSeconds = 1500,
           totalSeconds = 1500,
           currentPhase = SessionType.FOCUS,

@@ -7,6 +7,9 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
@@ -102,7 +105,10 @@ class ReadmeScreenshots {
             shot("dark")
             open(NavDestination.ANALYTICS); shot("analytics_dark")
             open(NavDestination.TIMER)
-            rule.onNodeWithTag("zen_mode_button").performScrollTo().performClick()
+            // All the way down, so that the button is not under the floating navigation
+            rule.onRoot().performTouchInput { swipeUp() }
+            rule.onNodeWithTag("zen_mode_button").performClick()
+            rule.onNodeWithTag("zen_mode_screen").assertIsDisplayed()
             shot("zen")
         }
     }

@@ -1,9 +1,5 @@
 package com.example.ui.components
 
-import com.example.ui.theme.soft
-import com.example.ui.theme.BlockShape
-import com.example.ui.theme.readableOn
-import kotlin.math.roundToInt
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,12 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,8 +27,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.data.model.PomodoroConfig
+import com.example.ui.theme.GlassPanel
+import com.example.ui.theme.InnerShape
+import com.example.ui.theme.activeTint
+import com.example.ui.theme.readableOn
+import com.example.ui.theme.soft
+import kotlin.math.roundToInt
 
 data class DurationPreset(
     val name: String,
@@ -63,20 +61,15 @@ fun DurationStepperCard(
     onValueChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
     testTagPrefix: String,
-    blockColor: androidx.compose.ui.graphics.Color = MaterialTheme.soft.neutral
+    unit: String = "min"
 ) {
-    Card(
-        shape = BlockShape,
-        colors = CardDefaults.cardColors(
-            containerColor = blockColor
-        ),
+    // A row of a panel, not a panel: the durations belong together.
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .testTag("${testTagPrefix}_card")
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
+        Column {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -108,7 +101,7 @@ fun DurationStepperCard(
                         },
                         enabled = valueMinutes > range.first,
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(40.dp)
                             .testTag("${testTagPrefix}_minus")
                     ) {
                         Icon(
@@ -119,18 +112,18 @@ fun DurationStepperCard(
                     }
 
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = InnerShape,
                         color = MaterialTheme.soft.inner
                     ) {
                         Text(
-                            text = if (title.contains("Cycles") || title.contains("Interval")) "$valueMinutes rounds" else "$valueMinutes min",
+                            text = "$valueMinutes $unit",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = accentColor,
                             maxLines = 1,
                             softWrap = false,
                             modifier = Modifier
-                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                                .padding(horizontal = 8.dp, vertical = 8.dp)
                                 .testTag("${testTagPrefix}_value")
                         )
                     }
@@ -142,7 +135,7 @@ fun DurationStepperCard(
                         },
                         enabled = valueMinutes < range.last,
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(40.dp)
                             .testTag("${testTagPrefix}_plus")
                     ) {
                         Icon(
@@ -154,7 +147,7 @@ fun DurationStepperCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             // Slider
             Slider(
@@ -184,19 +177,11 @@ fun PresetsRow(
     onSelectPreset: (DurationPreset) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val primaryColor = MaterialTheme.colorScheme.primary
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(
-            text = "Quick Presets",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-
-        Row(
+Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -205,35 +190,29 @@ fun PresetsRow(
                         currentConfig.shortBreakMinutes == preset.shortBreakMin &&
                         currentConfig.longBreakMinutes == preset.longBreakMin
 
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = if (isSelected) MaterialTheme.soft.hero else MaterialTheme.soft.neutral,
-                    border = if (isSelected) {
-                        androidx.compose.foundation.BorderStroke(1.5.dp, primaryColor)
-                    } else {
-                        null
-                    },
+                GlassPanel(
+                    shape = InnerShape,
+                    tint = if (isSelected) MaterialTheme.activeTint else Color.Transparent,
+                    onClick = { onSelectPreset(preset) },
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(20.dp))
-                        .clickable { onSelectPreset(preset) }
                         .testTag("preset_${preset.name.lowercase().replace(" ", "_").replace("/", "_")}")
                 ) {
                     Column(
-                        modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp, horizontal = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         FitText(
                             text = preset.name.substringBefore(" "),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSelected) primaryColor else MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
                         FitText(
                             text = "${preset.focusMin}/${preset.shortBreakMin}m",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                            color = if (isSelected) primaryColor else MaterialTheme.colorScheme.onSurfaceVariant
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -255,16 +234,12 @@ fun DailyGoalSettingsCard(
         com.example.data.model.DailyGoalType.MINUTES
     }
 
-    Card(
-        shape = BlockShape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.soft.neutral
-        ),
+    GlassPanel(
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -286,7 +261,7 @@ fun DailyGoalSettingsCard(
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = InnerShape,
                     color = MaterialTheme.soft.inner
                 ) {
                     Text(
@@ -294,14 +269,14 @@ fun DailyGoalSettingsCard(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = accentColor,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
                     )
                 }
             }
 
             // Segmented goal type selector
             Surface(
-                shape = RoundedCornerShape(20.dp),
+                shape = InnerShape,
                 color = MaterialTheme.soft.inner,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -314,11 +289,11 @@ fun DailyGoalSettingsCard(
                     com.example.data.model.DailyGoalType.entries.forEach { type ->
                         val isSelected = currentType == type
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = InnerShape,
                             color = if (isSelected) accentColor else androidx.compose.ui.graphics.Color.Transparent,
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(InnerShape)
                                 .clickable { onUpdateConfig(config.copy(dailyGoalType = type.name)) }
                         ) {
                             Text(
@@ -326,7 +301,7 @@ fun DailyGoalSettingsCard(
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                 color = if (isSelected) readableOn(accentColor) else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(vertical = 6.dp),
+                                modifier = Modifier.padding(vertical = 8.dp),
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
                             )
                         }
@@ -338,12 +313,12 @@ fun DailyGoalSettingsCard(
             if (currentType == com.example.data.model.DailyGoalType.MINUTES) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf(30, 60, 90, 120, 180, 240).forEach { min ->
                         val isSelected = config.dailyGoalMinutes == min
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = InnerShape,
                             color = if (isSelected) accentColor.copy(alpha = 0.15f) else MaterialTheme.soft.inner,
                             border = if (isSelected) androidx.compose.foundation.BorderStroke(1.dp, accentColor) else null,
                             modifier = Modifier
@@ -357,7 +332,7 @@ fun DailyGoalSettingsCard(
                                 ),
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                 color = if (isSelected) accentColor else MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.padding(vertical = 6.dp, horizontal = 2.dp)
+                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
                             )
                         }
                     }
@@ -380,12 +355,12 @@ fun DailyGoalSettingsCard(
             } else {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf(2, 4, 6, 8, 10, 12).forEach { sess ->
                         val isSelected = config.dailyGoalSessions == sess
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = InnerShape,
                             color = if (isSelected) accentColor.copy(alpha = 0.15f) else MaterialTheme.soft.inner,
                             border = if (isSelected) androidx.compose.foundation.BorderStroke(1.dp, accentColor) else null,
                             modifier = Modifier
@@ -397,7 +372,7 @@ fun DailyGoalSettingsCard(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                 color = if (isSelected) accentColor else MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.padding(vertical = 6.dp),
+                                modifier = Modifier.padding(vertical = 8.dp),
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
                             )
                         }

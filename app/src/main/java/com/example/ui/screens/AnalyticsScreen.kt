@@ -1,12 +1,10 @@
 package com.example.ui.screens
 
-import com.example.ui.theme.soft
-import com.example.ui.theme.BlockShape
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,10 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -42,13 +39,18 @@ import com.example.ui.components.SummaryStatsSection
 import com.example.ui.components.TagDistributionChart
 import com.example.ui.components.TimeOfDayChart
 import com.example.ui.components.WeeklyBarChart
+import com.example.ui.theme.GlassPanel
+import com.example.ui.theme.PillShape
+import com.example.ui.theme.Space
+import com.example.ui.theme.activeTint
 import com.example.ui.viewmodel.PomodoroUiState
 
 @Composable
 fun AnalyticsScreen(
     state: PomodoroUiState,
     onDeleteSession: (FocusSession) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues()
 ) {
     var selectedFilterTag by remember { mutableStateOf<String?>(null) }
     var visibleCount by remember { mutableIntStateOf(PAGE_SIZE) }
@@ -64,15 +66,15 @@ fun AnalyticsScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(contentPadding)
+            .padding(horizontal = Space.x2, vertical = Space.x2),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         // Header
         Column {
             Text(
                 text = "Your focus",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.displaySmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
@@ -117,7 +119,7 @@ fun AnalyticsScreen(
         AchievementsCard(achievements = state.analytics.achievements)
 
         // Session History Header & Filter
-        Column(modifier = Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(modifier = Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -154,9 +156,9 @@ fun AnalyticsScreen(
                     .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = if (selectedFilterTag == null) MaterialTheme.soft.ink else MaterialTheme.soft.neutral,
+                GlassPanel(
+                    shape = PillShape,
+                    tint = if (selectedFilterTag == null) MaterialTheme.activeTint else Color.Transparent,
                     modifier = Modifier.testTag("filter_all")
                 ) {
                     TextButton(
@@ -170,16 +172,16 @@ fun AnalyticsScreen(
                             text = "All Tags",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = if (selectedFilterTag == null) FontWeight.Bold else FontWeight.Normal,
-                            color = if (selectedFilterTag == null) MaterialTheme.soft.onInk else MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
 
                 state.tags.forEach { tag ->
                     val isSelected = selectedFilterTag == tag.name
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = if (isSelected) MaterialTheme.soft.ink else MaterialTheme.soft.neutral,
+                    GlassPanel(
+                        shape = PillShape,
+                        tint = if (isSelected) MaterialTheme.activeTint else Color.Transparent,
                         modifier = Modifier.testTag("filter_tag_${tag.name.lowercase().replace(" ", "_")}")
                     ) {
                         TextButton(
@@ -193,7 +195,7 @@ fun AnalyticsScreen(
                                 text = tag.name,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isSelected) MaterialTheme.soft.onInk else MaterialTheme.colorScheme.onSurface
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -202,15 +204,13 @@ fun AnalyticsScreen(
 
             // Session List Items
             if (filteredSessions.isEmpty()) {
-                Surface(
-                    shape = BlockShape,
-                    color = MaterialTheme.soft.neutral,
+                GlassPanel(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(28.dp),
+                            .padding(24.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -247,7 +247,7 @@ fun AnalyticsScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         // Privacy Footer
         PrivacyBadge()

@@ -1,13 +1,11 @@
 package com.example.ui.components
 
-import com.example.ui.theme.soft
-import com.example.ui.theme.BlockShape
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
@@ -34,7 +31,10 @@ import androidx.compose.ui.unit.dp
 import com.example.data.model.FocusSession
 import com.example.data.model.FocusTag
 import com.example.ui.theme.BreakMint
+import com.example.ui.theme.GlassPanel
+import com.example.ui.theme.InnerShape
 import com.example.ui.theme.LongBreakIndigo
+import com.example.ui.theme.soft
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -66,9 +66,7 @@ fun SessionHistoryItem(
         "${durationSec}s"
     }
 
-    Surface(
-        shape = BlockShape,
-        color = MaterialTheme.soft.neutral,
+    GlassPanel(
         modifier = modifier
             .fillMaxWidth()
             .testTag("session_item_${session.id}")
@@ -76,19 +74,19 @@ fun SessionHistoryItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier.weight(1f).padding(end = 8.dp)
             ) {
                 // Color Dot
                 Box(
                     modifier = Modifier
-                        .size(10.dp)
+                        .size(8.dp)
                         .background(tagColor, shape = CircleShape)
                 )
 
@@ -114,10 +112,10 @@ fun SessionHistoryItem(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
                             text = "${dateFormatter.format(sessionDate)} at ${timeFormatter.format(sessionDate)}",
@@ -152,7 +150,7 @@ fun SessionHistoryItem(
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = InnerShape,
                     color = MaterialTheme.soft.inner
                 ) {
                     Text(
@@ -169,14 +167,14 @@ fun SessionHistoryItem(
                 IconButton(
                     onClick = onDelete,
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(40.dp)
                         .testTag("delete_session_${session.id}")
                 ) {
                     Icon(
                         imageVector = Icons.Default.Delete,
                         contentDescription = "Delete Session",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                 }
             }
