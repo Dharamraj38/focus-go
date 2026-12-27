@@ -87,10 +87,10 @@ fun Color.legibleOn(backgrounds: List<Color>, dark: Boolean): Color {
 }
 
 /** The light has to stay behind the text: pale enough by day, deep enough by night. */
-private fun dayLight(color: Color): Color =
+internal fun dayLight(color: Color): Color =
     (0..20).map { lerp(color, Color.White, it / 20f) }.first { it.luminance() >= 0.56f }
 
-private fun nightLight(color: Color): Color =
+internal fun nightLight(color: Color): Color =
     (0..20).map { lerp(color, Color.Black, it / 20f) }.first { it.luminance() <= 0.36f }
 
 fun softColors(palette: AppThemePalette, dark: Boolean): SoftColors {

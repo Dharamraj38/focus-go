@@ -102,7 +102,10 @@ fun ZenModeScreen(
                 bright = isRunning,
                 modifier = Modifier
                     .fillMaxSize()
-                    .testTag("zen_mode_screen")
+                    .testTag("zen_mode_screen"),
+                sounds = state.ambientMix,
+                soundPlaying = state.isAmbientPlaying,
+                vivid = true
             ) {
                 Column(
                     modifier = Modifier.fillMaxSize(),

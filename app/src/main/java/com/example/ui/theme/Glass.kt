@@ -36,7 +36,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.data.model.AmbientMix
 import com.example.data.model.SessionType
+import com.example.ui.scenery.Naturescape
+import com.example.ui.scenery.Scenery
+import com.example.ui.scenery.lightOver
 
 /**
  * The light of the room. The states are only read while drawing, so a moving light never
@@ -50,10 +54,12 @@ val LocalAmbientLight = compositionLocalOf {
 }
 
 /**
- * Full screen background: a wash of light from above that follows the sun of the timer, and a
- * cool shade in the opposite corner. Everything on top of it is glass.
+ * Full screen background: the landscape of the sounds you hear, under a wash of light from above
+ * that follows the sun of the timer. Everything on top of it is glass.
  *
  * @param elapsed share of the session that is over, which is where the sun stands.
+ * @param sounds the soundscape that picks the landscape and what moves in it.
+ * @param vivid shows the moving parts at full strength; see [Naturescape].
  */
 @Composable
 fun AmbientBackdrop(
@@ -61,10 +67,14 @@ fun AmbientBackdrop(
     elapsed: Float,
     bright: Boolean,
     modifier: Modifier = Modifier,
+    sounds: AmbientMix = AmbientMix(),
+    soundPlaying: Boolean = false,
+    vivid: Boolean = false,
     content: @Composable BoxScope.() -> Unit
 ) {
     val soft = MaterialTheme.soft
-    val color = animateColorAsState(soft.light(phase), tween(800), label = "light_color")
+    val scenery = remember(sounds) { Scenery.of(sounds) }
+    val color = animateColorAsState(soft.lightOver(scenery.place, phase), tween(800), label = "light_color")
     val x = animateFloatAsState(elapsed.coerceIn(0f, 1f), tween(600), label = "light_x")
     val strength = animateFloatAsState(if (bright) 1f else 0.8f, tween(800), label = "light_strength")
     val light = remember(color, x, strength) { AmbientLight(color, x, strength) }
@@ -93,9 +103,11 @@ fun AmbientBackdrop(
                         0.62f to Color.Transparent
                     )
                 )
-            },
-            content = content
-        )
+            }
+        ) {
+            Naturescape(scenery, soundPlaying, vivid, Modifier.matchParentSize())
+            content()
+        }
     }
 }
 

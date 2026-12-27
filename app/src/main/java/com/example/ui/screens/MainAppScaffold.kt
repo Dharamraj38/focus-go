@@ -167,7 +167,9 @@ fun MainAppScaffold(
             bright = uiState.timerStatus == TimerStatus.RUNNING,
             modifier = Modifier
                 .fillMaxSize()
-                .hazeSource(hazeState)
+                .hazeSource(hazeState),
+            sounds = uiState.ambientMix,
+            soundPlaying = uiState.isAmbientPlaying
         ) {
             Box(
                 modifier = Modifier

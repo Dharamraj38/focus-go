@@ -33,6 +33,9 @@ No account, no ads and no internet permission: everything stays on your phone.
   calendar, insights and achievements.
 - **Nature sounds**: rain, thunder, campfire, forest, stream, waves, crickets and brown noise.
   Mix any of them, each with its own volume.
+- **Living landscapes**: the background is the place you hear. Rain falls over a pine valley,
+  waves roll onto a beach, a campfire sends up sparks. Louder sounds show more strongly, and
+  everything comes to rest when you pause the sound.
 - **Zen mode**: a full-screen countdown with nothing else on it.
 - **Help with focusing**: optional Do Not Disturb, keep-screen-on and a daily reminder.
 - **A session is one day of light**: the sun crosses the screen while you focus, and its light
@@ -53,7 +56,9 @@ The tests are in `app/src/test`. `ReadmeScreenshots` creates the pictures above 
   Panels are clear glass; strong color is kept for the light and for live data.
 - **Spacing** follows an 8 point grid (`Space` in `ui/theme/Space.kt`, with a 4 point half step).
 - **Type** uses nine sizes from 12 to 56, plus the countdown, which is sized to the screen (`Type.kt`).
-- **Contrast**: `ThemeContrastTest` checks text at 4.5:1 in every palette, mode and phase.
+- **Contrast**: `ThemeContrastTest` checks text at 4.5:1 in every palette, mode, phase and landscape.
+- **Landscapes** are drawn in code (`ui/scenery`). They run at about 30 frames per second, only while
+  a sound plays, and stand still when animations are switched off in the system settings.
 
 ## Credits
 
