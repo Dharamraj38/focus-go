@@ -1,19 +1,19 @@
 package com.example.ui.theme
 
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.material3.ColorScheme
-import android.os.Build
+import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
-import android.app.Activity
 
 private val DarkInk = Color(0xFF1A1A1A)
 
@@ -30,36 +30,41 @@ fun readableOn(background: Color): Color {
 }
 
 private val InkText = Color(0xFF23203A)
-private val DimText = Color(0xFF5C5873)
+private val DimText = Color(0xFF47435E)
 private val InkTextDark = Color(0xFFEFEAFB)
-private val DimTextDark = Color(0xFFCBC4DC)
+private val DimTextDark = Color(0xFFDAD4E9)
 
 fun buildLightColorScheme(palette: AppThemePalette): ColorScheme {
     val soft = softColors(palette, dark = false)
+    // The accents are used for text too, in the light as well as in the shade.
+    val backgrounds = soft.textBackgrounds()
+    val primary = palette.primaryColor.legibleOn(backgrounds, dark = false)
+    val secondary = palette.secondaryColor.legibleOn(backgrounds, dark = false)
+    val tertiary = palette.tertiaryColor.legibleOn(backgrounds, dark = false)
     return lightColorScheme(
-        primary = palette.primaryColor,
-        onPrimary = readableOn(palette.primaryColor),
-        primaryContainer = soft.hero,
+        primary = primary,
+        onPrimary = readableOn(primary),
+        primaryContainer = lerp(soft.solid, palette.primaryColor, 0.16f),
         onPrimaryContainer = InkText,
-        secondary = palette.secondaryColor,
-        onSecondary = readableOn(palette.secondaryColor),
-        secondaryContainer = soft.lilac,
+        secondary = secondary,
+        onSecondary = readableOn(secondary),
+        secondaryContainer = lerp(soft.solid, soft.shade, 0.55f),
         onSecondaryContainer = InkText,
-        tertiary = palette.tertiaryColor,
-        onTertiary = readableOn(palette.tertiaryColor),
-        tertiaryContainer = soft.sky,
+        tertiary = tertiary,
+        onTertiary = readableOn(tertiary),
+        tertiaryContainer = lerp(soft.solid, soft.longBreakLight, 0.35f),
         onTertiaryContainer = InkText,
-        background = Color.White,
+        background = soft.base,
         onBackground = InkText,
-        surface = Color.White,
+        surface = soft.base,
         onSurface = InkText,
-        surfaceVariant = soft.neutral,
+        surfaceVariant = soft.solid,
         onSurfaceVariant = DimText,
-        surfaceContainerLowest = Color.White,
-        surfaceContainerLow = soft.neutral,
-        surfaceContainer = soft.neutral,
-        surfaceContainerHigh = soft.neutral,
-        surfaceContainerHighest = soft.neutral,
+        surfaceContainerLowest = soft.solid,
+        surfaceContainerLow = soft.solid,
+        surfaceContainer = soft.solid,
+        surfaceContainerHigh = soft.solid,
+        surfaceContainerHighest = soft.solid,
         inverseSurface = soft.ink,
         inverseOnSurface = soft.onInk,
         outline = Color(0xFF8D88A6),
@@ -69,30 +74,35 @@ fun buildLightColorScheme(palette: AppThemePalette): ColorScheme {
 
 fun buildDarkColorScheme(palette: AppThemePalette): ColorScheme {
     val soft = softColors(palette, dark = true)
+    // The accents are used for text too, in the light as well as in the shade.
+    val backgrounds = soft.textBackgrounds()
+    val primary = palette.primaryLight.legibleOn(backgrounds, dark = true)
+    val secondary = palette.secondaryLight.legibleOn(backgrounds, dark = true)
+    val tertiary = palette.tertiaryLight.legibleOn(backgrounds, dark = true)
     return darkColorScheme(
-        primary = palette.primaryLight,
-        onPrimary = readableOn(palette.primaryLight),
-        primaryContainer = soft.hero,
+        primary = primary,
+        onPrimary = readableOn(primary),
+        primaryContainer = lerp(soft.solid, palette.primaryLight, 0.28f),
         onPrimaryContainer = InkTextDark,
-        secondary = palette.secondaryLight,
-        onSecondary = readableOn(palette.secondaryLight),
-        secondaryContainer = soft.lilac,
+        secondary = secondary,
+        onSecondary = readableOn(secondary),
+        secondaryContainer = lerp(soft.solid, soft.shade, 0.55f),
         onSecondaryContainer = InkTextDark,
-        tertiary = palette.tertiaryLight,
-        onTertiary = readableOn(palette.tertiaryLight),
-        tertiaryContainer = soft.sky,
+        tertiary = tertiary,
+        onTertiary = readableOn(tertiary),
+        tertiaryContainer = lerp(soft.solid, soft.longBreakLight, 0.35f),
         onTertiaryContainer = InkTextDark,
-        background = palette.darkBg,
+        background = soft.base,
         onBackground = InkTextDark,
-        surface = palette.darkBg,
+        surface = soft.base,
         onSurface = InkTextDark,
-        surfaceVariant = soft.neutral,
+        surfaceVariant = soft.solid,
         onSurfaceVariant = DimTextDark,
-        surfaceContainerLowest = palette.darkBg,
-        surfaceContainerLow = soft.neutral,
-        surfaceContainer = soft.neutral,
-        surfaceContainerHigh = soft.neutral,
-        surfaceContainerHighest = soft.neutral,
+        surfaceContainerLowest = soft.solid,
+        surfaceContainerLow = soft.solid,
+        surfaceContainer = soft.solid,
+        surfaceContainerHigh = soft.solid,
+        surfaceContainerHighest = soft.solid,
         inverseSurface = soft.ink,
         inverseOnSurface = soft.onInk,
         outline = Color(0xFF8A84A0),

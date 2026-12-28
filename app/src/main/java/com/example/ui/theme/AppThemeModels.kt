@@ -35,7 +35,7 @@ enum class AppThemePalette(
 ) {
     CRIMSON_FOCUS(
         displayName = "Soft Peach",
-        subtitle = "Warm peach with mint, butter, sky & lilac",
+        subtitle = "Golden light, cool lilac shade",
         primaryColor = Color(0xFFB93A14),
         primaryLight = Color(0xFFFF8F66),
         primaryDark = Color(0xFFBF360C),

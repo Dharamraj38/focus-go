@@ -1,12 +1,5 @@
 package com.example.ui.components
 
-import com.example.ui.theme.soft
-import com.example.ui.theme.BlockShape
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -19,37 +12,35 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.analytics.TagStat
+import com.example.ui.theme.GlassPanel
 
 @Composable
 fun TagDistributionChart(
     tagStats: List<TagStat>,
     modifier: Modifier = Modifier
 ) {
-    Card(
-        shape = BlockShape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.soft.neutral
-        ),
+    GlassPanel(
         modifier = modifier
             .fillMaxWidth()
             .testTag("tag_distribution_card")
     ) {
         Column(
-            modifier = Modifier.padding(18.dp)
+            modifier = Modifier.padding(16.dp)
         ) {
             Text(
                 text = "Focus by Category",
@@ -63,7 +54,7 @@ fun TagDistributionChart(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             if (tagStats.isEmpty() || tagStats.all { it.totalMinutes == 0 }) {
                 Box(
@@ -81,16 +72,16 @@ fun TagDistributionChart(
             } else {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    CategoryRing(tagStats, Modifier.size(104.dp))
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    CategoryRing(tagStats, Modifier.size(88.dp))
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         tagStats.forEach { stat ->
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Box(modifier = Modifier.size(12.dp).background(Color(stat.colorHex), CircleShape))
+                                Box(modifier = Modifier.size(8.dp).background(Color(stat.colorHex), CircleShape))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = stat.tagName,

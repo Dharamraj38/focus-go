@@ -1,20 +1,12 @@
 package com.example.ui.screens
 
-import com.example.ui.theme.soft
-import com.example.ui.theme.BlockShape
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.graphics.vector.ImageVector
-import com.example.ui.components.FitText
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,15 +17,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -45,10 +37,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -65,8 +57,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.model.DailyGoalType
@@ -75,12 +71,20 @@ import com.example.data.model.FocusTask
 import com.example.data.model.SessionType
 import com.example.ui.components.AmbientActions
 import com.example.ui.components.AmbientSoundQuickBar
-import com.example.ui.components.CircularTimerDisplay
 import com.example.ui.components.DailyFocusGoalCard
+import com.example.ui.components.FitText
 import com.example.ui.components.FocusTagChip
 import com.example.ui.components.PomodoroProgressDots
 import com.example.ui.components.PrivacyBadge
+import com.example.ui.components.TimerHero
+import androidx.compose.ui.zIndex
+import com.example.ui.theme.GlassPanel
+import com.example.ui.theme.InnerShape
+import com.example.ui.theme.PillShape
+import com.example.ui.theme.Space
+import com.example.ui.theme.glass
 import com.example.ui.theme.readableOn
+import com.example.ui.theme.soft
 import com.example.ui.viewmodel.PomodoroUiState
 import com.example.ui.viewmodel.TimerStatus
 
@@ -102,7 +106,8 @@ fun TimerScreen(
     onSelectActiveTask: (FocusTask?) -> Unit = {},
     onOpenTasks: () -> Unit = {},
     onEnterZenMode: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues()
 ) {
     val scrollState = rememberScrollState()
     var showTaskPicker by remember { mutableStateOf(false) }
@@ -120,126 +125,102 @@ fun TimerScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(scrollState)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(contentPadding)
+            .padding(top = Space.x1, bottom = Space.x2),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Phase Selection Tabs
-        Row(
-            modifier = Modifier.fillMaxWidth().testTag("phase_tabs"),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            SessionType.entries.forEach { phase ->
-                val isSelected = state.currentPhase == phase
-                TextButton(
-                    onClick = { onSwitchPhase(phase) },
-                    shape = RoundedCornerShape(22.dp),
-                    colors = ButtonDefaults.textButtonColors(
-                        containerColor = if (isSelected) soft.ink else soft.neutral,
-                        contentColor = if (isSelected) soft.onInk else MaterialTheme.colorScheme.onSurface
-                    ),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                    modifier = Modifier
-                        .weight(if (phase == SessionType.FOCUS) 0.8f else 1f)
-                        .heightIn(min = 48.dp)
-                        .testTag("phase_tab_${phase.name.lowercase()}")
-                ) {
-                    FitText(
-                        text = phase.shortLabel,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = LocalContentColor.current,
-                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
-                    )
-                }
-            }
-        }
+        // Above the hero, whose light would otherwise shine over the tabs
+        PhaseTabs(state.currentPhase, onSwitchPhase, Modifier.zIndex(1f).padding(horizontal = Space.x2))
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Space.x1))
 
-        // The dial. Slightly smaller on short screens, so that Start stays visible without scrolling.
-        val dialSize = (LocalConfiguration.current.screenHeightDp * 0.37f).dp.coerceIn(220.dp, 300.dp)
-        CircularTimerDisplay(
+        // Slightly lower on short screens, so that Start stays visible without scrolling.
+        val heroHeight = (LocalConfiguration.current.screenHeightDp * 0.31f).dp.coerceIn(200.dp, 264.dp)
+        TimerHero(
             remainingSeconds = state.remainingSeconds,
             totalSeconds = state.totalPhaseDurationSeconds,
             currentPhase = state.currentPhase,
             timerStatus = state.timerStatus,
             completedCycles = state.completedCyclesInRound,
             targetCycles = state.config.longBreakInterval,
-            timerSize = dialSize
+            height = heroHeight
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Space.x2))
 
-        val activeTask = state.activeTask
-        if (state.currentPhase != SessionType.FOCUS) {
-            Text(
-                text = "Step away from the screen for a moment",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(vertical = 8.dp)
-            )
-        } else if (activeTask != null) {
-            ActiveTaskLine(
-                task = activeTask,
-                accentColor = soft.accent,
-                onChange = { showTaskPicker = true },
-                onUnlink = { onSelectActiveTask(null) }
-            )
-        } else {
-            TaskNoteField(
-                note = state.taskNote,
-                onSetTaskNote = onSetTaskNote,
-                onPickTask = { if (openTasks.isEmpty()) onOpenTasks() else showTaskPicker = true }
-            )
-        }
+        // What you work on and the controls belong together, so they share one pane.
+        GlassPanel(modifier = Modifier.padding(horizontal = Space.x2).fillMaxWidth(), shape = RoundedCornerShape(Space.x4)) {
+            Column(modifier = Modifier.padding(Space.x2), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val activeTask = state.activeTask
+                if (state.currentPhase != SessionType.FOCUS) {
+                    Text(
+                        text = "Step away from the screen for a moment",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = Space.x1)
+                    )
+                } else if (activeTask != null) {
+                    ActiveTaskLine(
+                        task = activeTask,
+                        accentColor = soft.accent,
+                        onChange = { showTaskPicker = true },
+                        onUnlink = { onSelectActiveTask(null) }
+                    )
+                } else {
+                    TaskNoteField(
+                        note = state.taskNote,
+                        onSetTaskNote = onSetTaskNote,
+                        onPickTask = { if (openTasks.isEmpty()) onOpenTasks() else showTaskPicker = true }
+                    )
+                }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Primary Control Buttons Row
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            SideButton(Icons.Default.Refresh, "Reset Timer", onResetTimer, Modifier.testTag("timer_reset_button"))
-            Button(
-                onClick = { if (isRunning) onPauseTimer() else onStartTimer() },
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(containerColor = soft.ink, contentColor = soft.onInk),
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                modifier = Modifier
-                    .weight(1f)
-                    .height(76.dp)
-                    .testTag("timer_play_pause_button")
-            ) {
-                Icon(
-                    imageVector = if (isRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = null,
-                    modifier = Modifier.size(28.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                FitText(
-                    text = when {
-                        isRunning -> "Pause"
-                        state.timerStatus == TimerStatus.PAUSED -> "Resume"
-                        else -> "Start"
-                    },
-                    style = MaterialTheme.typography.titleLarge,
-                    color = LocalContentColor.current,
-                    fontWeight = FontWeight.SemiBold
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Space.x1)
+                ) {
+                    SideButton(Icons.Default.Refresh, "Reset Timer", onResetTimer, Modifier.testTag("timer_reset_button"))
+                    Button(
+                        onClick = { if (isRunning) onPauseTimer() else onStartTimer() },
+                        shape = PillShape,
+                        colors = ButtonDefaults.buttonColors(containerColor = soft.ink, contentColor = soft.onInk),
+                        contentPadding = PaddingValues(horizontal = Space.x2),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(Space.x6)
+                            .testTag("timer_play_pause_button")
+                    ) {
+                        Icon(
+                            imageVector = if (isRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(Space.x1))
+                        FitText(
+                            text = when {
+                                isRunning -> "Pause"
+                                state.timerStatus == TimerStatus.PAUSED -> "Resume"
+                                else -> "Start"
+                            },
+                            style = MaterialTheme.typography.titleMedium,
+                            color = LocalContentColor.current
+                        )
+                    }
+                    SideButton(Icons.Default.SkipNext, "Skip to Next Phase", onSkipPhase, Modifier.testTag("timer_skip_button"))
+                }
             }
-            SideButton(Icons.Default.SkipNext, "Skip to Next Phase", onSkipPhase, Modifier.testTag("timer_skip_button"))
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Space.x2))
 
         if (state.currentPhase == SessionType.FOCUS) {
-            // Tag Selector Chips (Horizontal scrollable)
+            // Categories scroll from edge to edge
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = Space.x2),
+                horizontalArrangement = Arrangement.spacedBy(Space.x1),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 state.tags.forEach { tag ->
@@ -250,39 +231,37 @@ fun TimerScreen(
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(Space.x2))
         }
 
-        // Daily goal and streak
-        DailyFocusGoalCard(
-            analytics = state.analytics,
-            onUpdateGoal = onUpdateDailyGoal
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Background Focus Soundscapes (mix of nature sounds)
-        AmbientSoundQuickBar(
-            mix = state.ambientMix,
-            isPlaying = state.isAmbientPlaying,
-            volume = state.ambientVolume,
-            actions = ambientActions
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Quick actions: +5 min and Zen mode
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Column(
+            modifier = Modifier.padding(horizontal = Space.x2),
+            verticalArrangement = Arrangement.spacedBy(Space.x1)
         ) {
-            QuickAction(Icons.Default.Add, "5 min", "Add 5 minutes", { onAddExtraMinutes(5) }, Modifier.weight(1f).testTag("add_5_minutes_button"))
-            QuickAction(Icons.Default.Fullscreen, "Zen mode", "Zen mode", onEnterZenMode, Modifier.weight(1f).testTag("zen_mode_button"))
+            // Daily goal and streak
+            DailyFocusGoalCard(
+                analytics = state.analytics,
+                onUpdateGoal = onUpdateDailyGoal
+            )
+
+            // Background Focus Soundscapes (mix of nature sounds)
+            AmbientSoundQuickBar(
+                mix = state.ambientMix,
+                isPlaying = state.isAmbientPlaying,
+                volume = state.ambientVolume,
+                actions = ambientActions
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Space.x1)
+            ) {
+                QuickAction(Icons.Default.Add, "5 min", "Add 5 minutes", { onAddExtraMinutes(5) }, Modifier.weight(1f).testTag("add_5_minutes_button"))
+                QuickAction(Icons.Default.Fullscreen, "Zen mode", "Zen mode", onEnterZenMode, Modifier.weight(1f).testTag("zen_mode_button"))
+            }
+
+            PrivacyBadge()
         }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        PrivacyBadge()
     }
 
     if (showTaskPicker) {
@@ -316,53 +295,87 @@ fun TimerScreen(
     }
 }
 
+/** One pane of glass with the current phase lying on it as a second, brighter one. */
+@Composable
+private fun PhaseTabs(current: SessionType, onSwitchPhase: (SessionType) -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .glass(PillShape)
+            .padding(Space.half)
+            .testTag("phase_tabs"),
+        horizontalArrangement = Arrangement.spacedBy(Space.half)
+    ) {
+        SessionType.entries.forEach { phase ->
+            val isSelected = current == phase
+            Box(
+                modifier = Modifier
+                    .weight(if (phase == SessionType.FOCUS) 0.8f else 1f)
+                    .heightIn(min = 36.dp)
+                    .then(if (isSelected) Modifier.glass(PillShape, raised = true) else Modifier.clip(PillShape))
+                    .selectable(selected = isSelected, role = Role.Tab, onClick = { onSwitchPhase(phase) })
+                    .padding(horizontal = Space.x1)
+                    .testTag("phase_tab_${phase.name.lowercase()}"),
+                contentAlignment = Alignment.Center
+            ) {
+                FitText(
+                    text = phase.shortLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun SideButton(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         onClick = onClick,
-        shape = BlockShape,
-        color = MaterialTheme.soft.lilac,
-        modifier = modifier.size(width = 72.dp, height = 76.dp)
+        shape = PillShape,
+        color = MaterialTheme.soft.inner,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier.size(Space.x6)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(26.dp)
-            )
+            Icon(imageVector = icon, contentDescription = label, modifier = Modifier.size(20.dp))
         }
     }
 }
 
 @Composable
 private fun QuickAction(icon: ImageVector, text: String, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Button(
-        onClick = onClick,
-        shape = BlockShape,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.soft.lilac,
-            contentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 16.dp),
+    Row(
         modifier = modifier
+            .heightIn(min = Space.x5)
+            .glass(PillShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = Space.x2),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(imageVector = icon, contentDescription = if (label == text) null else label, modifier = Modifier.size(20.dp))
-        Spacer(modifier = Modifier.width(6.dp))
-        FitText(
-            text = text,
-            style = MaterialTheme.typography.labelLarge,
-            color = LocalContentColor.current,
-            fontWeight = FontWeight.SemiBold
+        Icon(
+            imageVector = icon,
+            contentDescription = if (label == text) null else label,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(20.dp)
         )
+        Spacer(modifier = Modifier.width(Space.x1))
+        FitText(text = text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
 @Composable
 private fun TaskNoteField(note: String, onSetTaskNote: (String) -> Unit, onPickTask: () -> Unit) {
-    Surface(shape = BlockShape, color = MaterialTheme.soft.neutral, modifier = Modifier.fillMaxWidth()) {
+    Surface(
+        shape = RoundedCornerShape(Space.x3),
+        color = MaterialTheme.soft.inner,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.fillMaxWidth()
+    ) {
         Row(
-            modifier = Modifier.padding(start = 4.dp, end = 6.dp),
+            modifier = Modifier.padding(end = Space.half),
             verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedTextField(
@@ -371,13 +384,13 @@ private fun TaskNoteField(note: String, onSetTaskNote: (String) -> Unit, onPickT
                 placeholder = {
                     Text(
                         "What are you working on?",
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 },
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Color.Transparent,
@@ -409,24 +422,20 @@ private fun ActiveTaskLine(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(BlockShape)
+            .clip(InnerShape)
             .clickable(onClickLabel = "Choose another task", onClick = onChange)
             .testTag("active_task_card"),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Same width as the button on the right, so the title is centered.
-        Spacer(modifier = Modifier.width(48.dp))
-        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(modifier = Modifier.weight(1f).padding(start = Space.x1)) {
             Text(
                 text = task.title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(Space.x1))
             PomodoroProgressDots(
                 completed = task.completedPomodoros,
                 estimated = task.estimatedPomodoros,

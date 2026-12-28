@@ -38,7 +38,7 @@ fun PomodoroProgressDots(
             val done = i < completed
             Box(
                 modifier = Modifier
-                    .size(10.dp)
+                    .size(8.dp)
                     .then(
                         if (done) {
                             Modifier.background(color, CircleShape)

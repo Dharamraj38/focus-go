@@ -5,7 +5,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.example.R
 
@@ -20,24 +20,33 @@ val Outfit = FontFamily(
 /** Digits of equal width, so a running countdown does not shift sideways. */
 const val TABULAR_DIGITS = "tnum"
 
-private fun TextStyle.soft(size: TextUnit = fontSize) = copy(fontFamily = Outfit, fontSize = size, letterSpacing = 0.sp)
+/**
+ * The type scale: 12, 14, 16, 18, 20, 24, 28, 40, 56, and above it the countdown, which is
+ * sized to a share of the screen width (see TimerHero). Line heights sit on the 4 point half grid.
+ * Large sizes are set tighter, because Outfit looks loose when it is big.
+ */
+private fun step(size: Int, line: Int, weight: FontWeight, tracking: Float = 0f) = TextStyle(
+    fontFamily = Outfit,
+    fontWeight = weight,
+    fontSize = size.sp,
+    lineHeight = line.sp,
+    letterSpacing = tracking.em
+)
 
-val Typography = Typography().run {
-    copy(
-        displayLarge = displayLarge.soft(),
-        displayMedium = displayMedium.soft(),
-        displaySmall = displaySmall.soft(),
-        headlineLarge = headlineLarge.soft(),
-        headlineMedium = headlineMedium.soft(),
-        headlineSmall = headlineSmall.soft(),
-        titleLarge = titleLarge.soft(),
-        titleMedium = titleMedium.soft(17.sp),
-        titleSmall = titleSmall.soft(15.sp),
-        bodyLarge = bodyLarge.soft(),
-        bodyMedium = bodyMedium.soft(15.sp),
-        bodySmall = bodySmall.soft(13.sp),
-        labelLarge = labelLarge.soft(15.sp),
-        labelMedium = labelMedium.soft(13.sp),
-        labelSmall = labelSmall.soft(12.sp)
-    )
-}
+val Typography = Typography(
+    displayLarge = step(56, 56, FontWeight.Medium, -0.03f),
+    displayMedium = step(40, 40, FontWeight.Medium, -0.02f),
+    displaySmall = step(28, 32, FontWeight.SemiBold, -0.01f),
+    headlineLarge = step(28, 32, FontWeight.SemiBold, -0.01f),
+    headlineMedium = step(24, 28, FontWeight.SemiBold, -0.01f),
+    headlineSmall = step(20, 24, FontWeight.SemiBold),
+    titleLarge = step(18, 24, FontWeight.SemiBold),
+    titleMedium = step(16, 20, FontWeight.SemiBold),
+    titleSmall = step(14, 20, FontWeight.Medium),
+    bodyLarge = step(16, 24, FontWeight.Normal),
+    bodyMedium = step(14, 20, FontWeight.Normal),
+    bodySmall = step(12, 16, FontWeight.Normal),
+    labelLarge = step(14, 20, FontWeight.Medium),
+    labelMedium = step(14, 20, FontWeight.Medium),
+    labelSmall = step(12, 16, FontWeight.Medium)
+)

@@ -1,8 +1,5 @@
 package com.example.ui.components
 
-import com.example.ui.theme.soft
-import com.example.ui.theme.BlockShape
-import com.example.ui.theme.softColors
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -19,12 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,13 +28,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.ui.theme.AppThemeMode
 import com.example.ui.theme.AppThemePalette
+import com.example.ui.theme.GlassPanel
+import com.example.ui.theme.InnerShape
+import com.example.ui.theme.soft
+import com.example.ui.theme.softColors
 
 @Composable
 fun ThemeModeSelector(
@@ -48,11 +46,7 @@ fun ThemeModeSelector(
     onSelectMode: (AppThemeMode) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Card(
-        shape = BlockShape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.soft.neutral
-        ),
+    GlassPanel(
         modifier = modifier
             .fillMaxWidth()
             .testTag("theme_mode_selector_card")
@@ -70,10 +64,10 @@ fun ThemeModeSelector(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Surface(
-                shape = RoundedCornerShape(20.dp),
+                shape = InnerShape,
                 color = MaterialTheme.soft.inner,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -86,23 +80,23 @@ fun ThemeModeSelector(
                     AppThemeMode.entries.forEach { mode ->
                         val isSelected = selectedMode == mode
                         val animatedBg by animateColorAsState(
-                            targetValue = if (isSelected) MaterialTheme.soft.ink else Color.Transparent,
+                            targetValue = if (isSelected) MaterialTheme.soft.raised else Color.Transparent,
                             animationSpec = tween(250),
                             label = "mode_bg"
                         )
-                        val textColor = if (isSelected) MaterialTheme.soft.onInk else MaterialTheme.colorScheme.onSurfaceVariant
+                        val textColor = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
 
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = InnerShape,
                             color = animatedBg,
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(InnerShape)
                                 .clickable { onSelectMode(mode) }
                                 .testTag("theme_mode_${mode.name.lowercase()}")
                         ) {
                             Row(
-                                modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
+                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
                                 horizontalArrangement = Arrangement.Center,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -112,7 +106,7 @@ fun ThemeModeSelector(
                                     tint = textColor,
                                     modifier = Modifier.size(16.dp)
                                 )
-                                Spacer(modifier = Modifier.width(6.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
                                 FitText(
                                     text = mode.displayName,
                                     style = MaterialTheme.typography.labelMedium,
@@ -135,18 +129,14 @@ fun ThemePaletteGallery(
     onSelectPalette: (AppThemePalette) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Card(
-        shape = BlockShape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.soft.neutral
-        ),
+    GlassPanel(
         modifier = modifier
             .fillMaxWidth()
             .testTag("theme_palette_gallery_card")
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -156,7 +146,7 @@ fun ThemePaletteGallery(
                 Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Palette,
@@ -172,14 +162,14 @@ fun ThemePaletteGallery(
                         )
                     }
                     Text(
-                        text = "Changes the colors of every block",
+                        text = "Changes the light and the colors of the app",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = InnerShape,
                     color = MaterialTheme.soft.inner
                 ) {
                     Text(
@@ -193,8 +183,6 @@ fun ThemePaletteGallery(
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.height(2.dp))
 
             // Grid of Themes (2 columns or list cards)
             AppThemePalette.entries.forEach { palette ->
@@ -223,7 +211,7 @@ private fun PaletteItemCard(
     }
 
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = InnerShape,
         color = MaterialTheme.soft.inner,
         border = androidx.compose.foundation.BorderStroke(
             width = if (isSelected) 2.dp else 1.dp,
@@ -231,14 +219,14 @@ private fun PaletteItemCard(
         ),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(InnerShape)
             .clickable(onClick = onClick)
             .testTag("theme_card_${palette.name.lowercase()}")
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -250,9 +238,9 @@ private fun PaletteItemCard(
                 // 3 Color Swatch Preview
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(previewColors.hero),
+                        .size(32.dp)
+                        .clip(InnerShape)
+                        .background(Brush.verticalGradient(listOf(previewColors.focusLight, previewColors.base))),
                     contentAlignment = Alignment.Center
                 ) {
                     if (isSelected) {
@@ -266,7 +254,7 @@ private fun PaletteItemCard(
                                 imageVector = Icons.Default.Check,
                                 contentDescription = "Selected",
                                 tint = palette.primaryColor,
-                                modifier = Modifier.size(14.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
@@ -290,14 +278,14 @@ private fun PaletteItemCard(
 
             // Swatch Tokens Row
             Row(
-                modifier = Modifier.padding(start = 10.dp),
+                modifier = Modifier.padding(start = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                listOf(previewColors.mint, previewColors.sky, previewColors.accent).forEach { color ->
+                listOf(previewColors.accent, previewColors.mintStrong, previewColors.skyStrong).forEach { color ->
                     Box(
                         modifier = Modifier
-                            .size(14.dp)
+                            .size(12.dp)
                             .clip(CircleShape)
                             .background(color)
                     )

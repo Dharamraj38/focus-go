@@ -1,7 +1,5 @@
 package com.example.ui.components
 
-import com.example.ui.theme.soft
-import com.example.ui.theme.BlockShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,8 +16,6 @@ import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.WbTwilight
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,30 +25,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.analytics.TimeOfDayStat
-import com.example.ui.theme.BreakMint
+import com.example.ui.theme.GlassPanel
+import com.example.ui.theme.InnerShape
+import com.example.ui.theme.soft
 
 @Composable
 fun TimeOfDayChart(
     stats: List<TimeOfDayStat>,
     modifier: Modifier = Modifier
 ) {
-    Card(
-        shape = BlockShape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.soft.neutral
-        ),
+    GlassPanel(
         modifier = modifier
             .fillMaxWidth()
             .testTag("time_of_day_card")
     ) {
         Column(
-            modifier = Modifier.padding(18.dp)
+            modifier = Modifier.padding(16.dp)
         ) {
             Text(
                 text = "Productivity by Time of Day",
@@ -96,12 +89,12 @@ private fun TimeSlotCard(
     }
 
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = InnerShape,
         color = MaterialTheme.soft.inner,
         modifier = modifier
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
@@ -110,21 +103,21 @@ private fun TimeSlotCard(
                 tint = color,
                 modifier = Modifier.size(20.dp)
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             FitText(
                 text = stat.periodName,
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(4.dp))
             FitText(
                 text = "${stat.totalMinutes}m",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             // Small progress
             Box(
                 modifier = Modifier

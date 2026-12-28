@@ -1,7 +1,6 @@
 package com.example
 
 import androidx.activity.ComponentActivity
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
@@ -21,6 +20,8 @@ import com.example.data.model.FocusSession
 import com.example.data.model.FocusTask
 import com.example.data.model.PomodoroConfig
 import com.example.data.model.SessionType
+import com.example.ui.theme.AmbientBackdrop
+import com.example.ui.components.elapsedShare
 import com.example.ui.components.EditDailyGoalDialog
 import com.example.ui.screens.AnalyticsScreen
 import com.example.ui.screens.SettingsScreen
@@ -85,12 +86,15 @@ class ScreenLayoutTest {
         )
     }
 
-    private fun show(name: String, fontScale: Float, mode: AppThemeMode = AppThemeMode.LIGHT, palette: AppThemePalette = AppThemePalette.CRIMSON_FOCUS, content: @Composable () -> Unit) {
+    private fun show(name: String, fontScale: Float, mode: AppThemeMode = AppThemeMode.LIGHT, palette: AppThemePalette = AppThemePalette.CRIMSON_FOCUS, shown: PomodoroUiState = state, content: @Composable () -> Unit) {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-                MyApplicationTheme(palette, mode) { Surface { content() } }
+                MyApplicationTheme(palette, mode) {
+                    // The same background as in the app
+                    AmbientBackdrop(shown.currentPhase, elapsedShare(shown.remainingSeconds, shown.totalPhaseDurationSeconds), bright = false) { content() }
+                }
             }
         }
         rule.mainClock.advanceTimeBy(2000)
@@ -112,7 +116,7 @@ class ScreenLayoutTest {
     private fun timer(
         fontScale: Float, name: String = "timer", shown: PomodoroUiState = state,
         mode: AppThemeMode = AppThemeMode.LIGHT, palette: AppThemePalette = AppThemePalette.CRIMSON_FOCUS
-    ) = show(name, fontScale, mode, palette) {
+    ) = show(name, fontScale, mode, palette, shown) {
         TimerScreen(
             shown, onStartTimer = {}, onPauseTimer = {}, onResetTimer = {}, onSkipPhase = {},
             onAddExtraMinutes = {}, onSwitchPhase = {}, onSelectTag = {}, onSetTaskNote = {},

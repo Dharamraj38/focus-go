@@ -1,17 +1,13 @@
 package com.example.ui.screens
 
-import com.example.ui.theme.soft
-import com.example.ui.theme.BlockShape
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,8 +34,7 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
@@ -48,9 +43,9 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -74,6 +69,10 @@ import com.example.data.model.FocusTask
 import com.example.data.model.PomodoroConfig
 import com.example.data.model.remainingPomodoros
 import com.example.ui.components.PomodoroProgressDots
+import com.example.ui.theme.GlassPanel
+import com.example.ui.theme.Space
+import com.example.ui.theme.activeTint
+import com.example.ui.theme.soft
 import com.example.ui.viewmodel.PomodoroUiState
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -88,7 +87,8 @@ fun TasksScreen(
     onDeleteTask: (FocusTask) -> Unit,
     onFocusOnTask: (FocusTask) -> Unit,
     onClearCompleted: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues()
 ) {
     var showAddDialog by remember { mutableStateOf(false) }
     var taskToEdit by remember { mutableStateOf<FocusTask?>(null) }
@@ -102,18 +102,18 @@ fun TasksScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(contentPadding)
+            .padding(horizontal = Space.x2, vertical = Space.x2),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(bottom = Space.x2),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "Tasks",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.displaySmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -126,11 +126,11 @@ fun TasksScreen(
                 onClick = { showAddDialog = true },
                 shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.soft.ink, contentColor = MaterialTheme.soft.onInk),
-                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
-                modifier = Modifier.testTag("add_task_button")
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                modifier = Modifier.height(Space.x5).testTag("add_task_button")
             ) {
-                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(6.dp))
+                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(8.dp))
                 Text("Add task")
             }
         }
@@ -165,7 +165,7 @@ fun TasksScreen(
                         imageVector = if (showCompleted) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                         contentDescription = null
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Completed (${doneTasks.size})",
                         modifier = Modifier.weight(1f),
@@ -173,7 +173,7 @@ fun TasksScreen(
                     )
                 }
                 TextButton(onClick = onClearCompleted, modifier = Modifier.testTag("clear_completed_tasks")) {
-                    Icon(Icons.Default.DeleteSweep, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text("Clear")
                 }
@@ -233,19 +233,17 @@ private fun PlanSummaryCard(openTasks: List<FocusTask>, config: PomodoroConfig) 
     val finishAt = SimpleDateFormat("h:mm a", Locale.getDefault())
         .format(Date(System.currentTimeMillis() + minutesNeeded * 60_000L))
 
-    Card(
-        shape = BlockShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.soft.lilac),
+    GlassPanel(
         modifier = Modifier.fillMaxWidth().testTag("plan_summary_card")
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(36.dp)
                     .background(MaterialTheme.soft.inner, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
@@ -294,9 +292,7 @@ private fun formatDuration(minutes: Int): String {
 
 @Composable
 private fun EmptyTasksCard(onAdd: () -> Unit) {
-    Surface(
-        shape = BlockShape,
-        color = MaterialTheme.soft.neutral,
+    GlassPanel(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -334,15 +330,14 @@ private fun TaskRow(
     onDelete: () -> Unit
 ) {
     var menuOpen by remember { mutableStateOf(false) }
-    Surface(
-        shape = BlockShape,
-        color = if (isActive) MaterialTheme.soft.hero else MaterialTheme.soft.neutral,
+    GlassPanel(
+        tint = if (isActive) MaterialTheme.activeTint else Color.Transparent,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("task_row_${task.id}")
     ) {
         Row(
-            modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Checkbox(
@@ -353,7 +348,7 @@ private fun TaskRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = task.title,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = if (task.isDone) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                     textDecoration = if (task.isDone) TextDecoration.LineThrough else null,
@@ -392,9 +387,9 @@ private fun TaskRow(
                 FilledTonalIconButton(
                     colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = MaterialTheme.soft.inner, contentColor = MaterialTheme.colorScheme.onSurface),
                     onClick = onFocus,
-                    modifier = Modifier.size(38.dp).testTag("focus_task_${task.id}")
+                    modifier = Modifier.size(32.dp).testTag("focus_task_${task.id}")
                 ) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = "Focus on this task", modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.PlayArrow, contentDescription = "Focus on this task", modifier = Modifier.size(16.dp))
                 }
             }
             Box {
@@ -441,7 +436,7 @@ private fun TaskEditorDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (initial == null) "New task" else "Edit task") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it.take(120) },
@@ -492,7 +487,7 @@ private fun TaskEditorDialog(
                             leadingIcon = {
                                 Box(
                                     modifier = Modifier
-                                        .size(10.dp)
+                                        .size(8.dp)
                                         .background(Color(option.colorHex), CircleShape)
                                 )
                             }

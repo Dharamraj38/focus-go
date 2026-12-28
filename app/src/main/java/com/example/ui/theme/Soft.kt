@@ -1,54 +1,69 @@
 package com.example.ui.theme
 
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.luminance
 import com.example.data.model.SessionType
-import kotlin.math.PI
-import kotlin.math.cos
+import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sin
 
 /**
- * The "Soft shapes" look: flat, rounded color blocks without borders or shadows.
- * Every block works with the normal onSurface / onSurfaceVariant text colors.
+ * The colors of the "lit glass" look. There is one light in the room, and its color says which
+ * phase you are in. Panels are clear glass without a color of their own, so the only strong
+ * colors on a screen are the light, live data, and one solid [ink] button.
  */
 @Immutable
 data class SoftColors(
-    /** Main block of the palette: focus dial, weekly chart, active task. */
-    val hero: Color,
-    val mint: Color,
-    val butter: Color,
-    val sky: Color,
-    val lilac: Color,
-    /** Plain cards. */
-    val neutral: Color,
-    /** Tracks, chips and badges that sit inside a block. */
+    val isDark: Boolean,
+    /** Background far away from the light. */
+    val base: Color,
+    /** Cool counterpart of the light, in the far corner. Gives the glass something to refract. */
+    val shade: Color,
+    val focusLight: Color,
+    val shortBreakLight: Color,
+    val longBreakLight: Color,
+    /** Glass fill, from the top of a panel to its bottom. */
+    val glassTop: Color,
+    val glassBottom: Color,
+    /** Glass lying on glass: selected tabs. */
+    val raised: Color,
+    /** The rim of a panel, next to the light and away from it. */
+    val rimLit: Color,
+    val rimDim: Color,
+    /** Tracks, chips and fields pressed into a panel. */
     val inner: Color,
-    /** The one dark (or, in dark mode, light) button per screen, and selected tabs. */
+    /** Opaque surface for dialogs and menus. */
+    val solid: Color,
+    /** The one solid button per screen. */
     val ink: Color,
     val onInk: Color,
-    /** Bright color for arcs and chart bars, never for text. */
+    /** Bright color for the sun, arcs and chart bars, never for text. */
     val accent: Color,
     val mintStrong: Color,
     val skyStrong: Color
 ) {
-    fun block(phase: SessionType): Color = when (phase) {
-        SessionType.FOCUS -> hero
-        SessionType.SHORT_BREAK -> mint
-        SessionType.LONG_BREAK -> sky
+    /** How much of the light lies on the background at the top of the screen. */
+    val wash: Float get() = if (isDark) 0.30f else 0.75f
+
+    /** How much of the shade lies on the background in its corner. */
+    val shadow: Float get() = if (isDark) 0.75f else 0.70f
+
+    /** The backgrounds that text can end up on: lit by each phase or shaded, with and without glass. */
+    fun textBackgrounds(): List<Color> {
+        val bare = SessionType.entries.map { lerp(base, light(it), wash) } + lerp(base, shade, shadow)
+        return bare + bare.map { glassTop.compositeOver(it) }
+    }
+
+    fun light(phase: SessionType): Color = when (phase) {
+        SessionType.FOCUS -> focusLight
+        SessionType.SHORT_BREAK -> shortBreakLight
+        SessionType.LONG_BREAK -> longBreakLight
     }
 
     fun strong(phase: SessionType): Color = when (phase) {
@@ -58,40 +73,69 @@ data class SoftColors(
     }
 }
 
+fun contrast(a: Color, b: Color): Float {
+    val x = a.luminance() + 0.05f
+    val y = b.luminance() + 0.05f
+    return max(x, y) / min(x, y)
+}
+
+/** Moves a color towards white or black, only as far as needed to read text in it (WCAG AA, 4.5:1). */
+fun Color.legibleOn(backgrounds: List<Color>, dark: Boolean): Color {
+    val end = if (dark) Color.White else Color.Black
+    return (0..20).map { lerp(this, end, it / 20f) }
+        .first { shade -> shade == end || backgrounds.all { contrast(shade, it) >= 4.6f } }
+}
+
+/** The light has to stay behind the text: pale enough by day, deep enough by night. */
+internal fun dayLight(color: Color): Color =
+    (0..20).map { lerp(color, Color.White, it / 20f) }.first { it.luminance() >= 0.56f }
+
+internal fun nightLight(color: Color): Color =
+    (0..20).map { lerp(color, Color.Black, it / 20f) }.first { it.luminance() <= 0.36f }
+
 fun softColors(palette: AppThemePalette, dark: Boolean): SoftColors {
     val isDefault = palette == AppThemePalette.CRIMSON_FOCUS
-    val isMono = palette == AppThemePalette.ZEN_SLATE
     return if (dark) {
-        fun tint(color: Color) = lerp(color, palette.darkBg, 0.68f)
         SoftColors(
-            hero = if (isDefault) Color(0xFF5E3322) else tint(palette.primaryLight),
-            mint = if (isDefault) Color(0xFF1F4A37) else tint(palette.secondaryLight),
-            butter = if (isMono) Color(0xFF33383D) else Color(0xFF51431A),
-            sky = if (isDefault) Color(0xFF24435C) else tint(palette.tertiaryLight),
-            lilac = if (isMono) Color(0xFF2B3035) else Color(0xFF40355E),
-            neutral = if (isDefault) Color(0xFF26232F) else lerp(palette.darkSurface, Color.White, 0.06f),
-            inner = Color.White.copy(alpha = 0.12f),
-            ink = Color(0xFFEFEAFB),
+            isDark = true,
+            base = palette.darkBg,
+            shade = if (isDefault) Color(0xFF3B2F6E) else lerp(palette.tertiaryLight, palette.darkBg, 0.62f),
+            focusLight = if (isDefault) Color(0xFFFF7A45) else nightLight(palette.primaryLight),
+            shortBreakLight = nightLight(palette.secondaryLight),
+            longBreakLight = nightLight(palette.tertiaryLight),
+            glassTop = Color.White.copy(alpha = 0.13f),
+            glassBottom = Color.White.copy(alpha = 0.07f),
+            raised = Color.White.copy(alpha = 0.18f),
+            rimLit = Color.White.copy(alpha = 0.50f),
+            rimDim = Color.White.copy(alpha = 0.07f),
+            inner = Color.White.copy(alpha = 0.10f),
+            solid = lerp(palette.darkSurface, Color.White, 0.05f),
+            ink = Color(0xFFF4F0FC),
             onInk = Color(0xFF1B1828),
             accent = palette.primaryLight,
-            mintStrong = if (isDefault) Color(0xFF7FDDB0) else palette.secondaryLight,
-            skyStrong = if (isDefault) Color(0xFF8CC8F5) else palette.tertiaryLight
+            mintStrong = palette.secondaryLight,
+            skyStrong = palette.tertiaryLight
         )
     } else {
-        fun tint(color: Color) = lerp(color, Color.White, 0.66f)
         SoftColors(
-            hero = if (isDefault) Color(0xFFFFD3B8) else tint(palette.primaryLight),
-            mint = if (isDefault) Color(0xFFC9F2DC) else tint(palette.secondaryLight),
-            butter = if (isMono) Color(0xFFE3E7EA) else Color(0xFFFFE89A),
-            sky = if (isDefault) Color(0xFFC5E3FF) else tint(palette.tertiaryLight),
-            lilac = if (isMono) Color(0xFFD5DBDF) else Color(0xFFDCCBFF),
-            neutral = if (isDefault) Color(0xFFF1EEF8) else lerp(palette.primaryColor, Color.White, 0.93f),
-            inner = Color.White,
+            isDark = false,
+            base = if (isDefault) Color(0xFFF1ECF8) else lerp(palette.primaryColor, Color.White, 0.92f),
+            shade = if (isDefault) Color(0xFFCDBFF7) else lerp(dayLight(palette.tertiaryLight), Color.White, 0.25f),
+            focusLight = if (isDefault) Color(0xFFFFAE82) else dayLight(palette.primaryLight),
+            shortBreakLight = dayLight(palette.secondaryLight),
+            longBreakLight = dayLight(palette.tertiaryLight),
+            glassTop = Color.White.copy(alpha = 0.70f),
+            glassBottom = Color.White.copy(alpha = 0.50f),
+            raised = Color.White.copy(alpha = 0.92f),
+            rimLit = Color.White,
+            rimDim = Color.White.copy(alpha = 0.55f),
+            inner = Color(0xFF23203A).copy(alpha = 0.07f),
+            solid = Color(0xFFFCFAFF),
             ink = Color(0xFF23203A),
             onInk = Color.White,
             accent = if (isDefault) Color(0xFFE4572E) else palette.primaryColor,
-            mintStrong = if (isDefault) Color(0xFF1B6B45) else palette.secondaryColor,
-            skyStrong = if (isDefault) Color(0xFF2468A8) else palette.tertiaryColor
+            mintStrong = palette.secondaryColor,
+            skyStrong = palette.tertiaryColor
         )
     }
 }
@@ -100,24 +144,3 @@ val LocalSoftColors = staticCompositionLocalOf { softColors(AppThemePalette.CRIM
 
 val MaterialTheme.soft: SoftColors
     @Composable @ReadOnlyComposable get() = LocalSoftColors.current
-
-/** Corners of every block. */
-val BlockShape = RoundedCornerShape(28.dp)
-
-/** A circle with a gently waved edge, like a flower or a cookie. */
-class ScallopShape(private val petals: Int = 12, private val depth: Float = 0.06f) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val outer = min(size.width, size.height) / 2f
-        val middle = outer / (1f + depth)
-        val path = Path()
-        for (degree in 0 until 360) {
-            val angle = degree * PI / 180.0
-            val radius = middle * (1f + depth * cos(angle * petals).toFloat())
-            val x = size.width / 2f + radius * sin(angle).toFloat()
-            val y = size.height / 2f - radius * cos(angle).toFloat()
-            if (degree == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
-        path.close()
-        return Outline.Generic(path)
-    }
-}
